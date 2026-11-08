@@ -6,7 +6,7 @@ argument-hint: "[PR number or URL] [ticket key]"
 
 # Update ticket
 
-Post a short status line, then the PR link and the preview link, on the Jira
+Post a short status line, then the preview link and the PR link, on the Jira
 ticket, each on its own line. Nothing else.
 
 ## Gathern only
@@ -71,9 +71,9 @@ with exactly these lines:
 ```text
 <first line>
 
-PR: <pr-url>
-
 Preview: <preview-url>
+
+PR: <pr-url>
 ```
 
 Or, only when the user agreed to post without a preview:
@@ -101,9 +101,9 @@ First comment on the ticket:
 ```text
 This ticket is ready to be tested.
 
-PR: https://github.com/gathernHolding/GathernApp/pull/981
-
 Preview: https://gathern-git-feature-gg-732map-pins-v3-gathern.vercel.app
+
+PR: https://github.com/gathernHolding/GathernApp/pull/981
 ```
 
 After an earlier one:
@@ -111,7 +111,7 @@ After an earlier one:
 ```text
 The required changes have been deployed and are ready to be tested.
 
-PR: https://github.com/gathernHolding/GathernApp/pull/981
-
 Preview: https://gathern-git-feature-gg-732map-pins-v3-gathern.vercel.app
+
+PR: https://github.com/gathernHolding/GathernApp/pull/981
 ```
