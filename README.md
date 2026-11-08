@@ -6,6 +6,7 @@ My Claude Code setup — coding style and skills — so every machine works the 
 | --- | --- | --- |
 | `CLAUDE.md` | Global working agreements (coding style) | `~/.claude/CLAUDE.md` |
 | `skills/<name>/SKILL.md` | One folder per skill | `~/.claude/skills/<name>/` |
+| `.mcp.json` | GitHub MCP server, reads the token from `GITHUB_TOKEN` | Stays in this repo |
 
 ## Setting up a new machine
 
@@ -24,6 +25,6 @@ To update later: `git -C ~/salma-skills pull`, then run the two `cp` lines again
 1. Create `skills/<name>/SKILL.md` with `name` and `description` frontmatter.
 2. Commit and push.
 
-Only `CLAUDE.md` and `skills/` belong here. Never commit anything else from
+Only `CLAUDE.md`, `skills/` and `.mcp.json` belong here. Never commit anything else from
 `~/.claude` — `.credentials.json` holds the login token, and `history.jsonl`
 and `projects/` hold session history.
