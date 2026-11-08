@@ -1,6 +1,6 @@
 ---
 name: update-ticket
-description: Post a short comment on the Jira ticket with the pull request link and its Vercel preview link. Gathern work only — repos in the gathernHolding GitHub org, tickets on gathern.atlassian.net. Use when the user asks to update the ticket, or to drop the PR and preview links on Jira.
+description: Post a short comment on the Jira ticket with the pull request link and its Vercel preview link, once per PR. Gathern work only — repos in the gathernHolding GitHub org, tickets on gathern.atlassian.net. Use when the user asks to update the ticket, or to drop the PR and preview links on Jira.
 argument-hint: "[PR number or URL] [ticket key]"
 ---
 
@@ -36,6 +36,20 @@ Look in this order and use the first key found, upper-cased:
 A key looks like `[A-Za-z][A-Za-z0-9]+-[0-9]+`. If the branch and the title name
 different keys, or no key is found, ask for it.
 
+## Check what's on the ticket
+
+Get your Jira name with the Atlassian MCP `atlassianUserInfo`, then read the
+ticket's comments with `listJiraIssueComments`, cloudId `gathern.atlassian.net`.
+Look only at your own comments with a `PR: https://github.com/gathernHolding/` link.
+
+- One already has this PR's link: post nothing. The preview link follows the
+  branch, so that comment stays right. Say `<KEY> already has the links` with a
+  link to the ticket, and stop.
+- None has a PR link: this is the first one. The first line is
+  `This ticket is ready to be tested.`
+- Only links to other PRs: the first line is
+  `The required changes have been deployed and are ready to be tested.`
+
 ## Find the preview link
 
 Read Vercel's comment on the PR:
@@ -52,16 +66,6 @@ so it keeps pointing at the newest push.
 - More than one `Preview` link: ask which one.
 - No Vercel comment: say the PR has no preview and ask whether to post the PR link
   alone.
-
-## Pick the first line
-
-Get your Jira name with the Atlassian MCP `atlassianUserInfo`, then read the
-ticket's comments with `listJiraIssueComments`, cloudId `gathern.atlassian.net`.
-
-- None of your comments has a `PR: https://github.com/gathernHolding/` link, so this
-  is the first one: `This ticket is ready to be tested.`
-- One of your comments already has one:
-  `The required changes have been deployed and are ready to be tested.`
 
 ## Post
 
