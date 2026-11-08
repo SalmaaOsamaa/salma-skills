@@ -18,7 +18,7 @@ cp ~/salma-skills/CLAUDE.md ~/.claude/CLAUDE.md
 mkdir -p ~/.claude/skills && cp -r ~/salma-skills/skills/*/ ~/.claude/skills/
 ```
 
-To update later: `git -C ~/salma-skills pull`, then run the two `cp` lines again.
+To update later, run `/sync-skills` in Claude Code.
 
 ## Adding a skill
 
