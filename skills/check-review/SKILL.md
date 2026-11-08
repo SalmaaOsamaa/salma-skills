@@ -1,10 +1,10 @@
 ---
-name: tame-review
+name: check-review
 description: Go through the unresolved review comments on the user's PR and judge each one against the app, the page, the component, the Jira ticket (or the PR itself when there is none) and the project's technical decisions. Fix the real ones, decline the rest, then reply to every thread in two lines and resolve it. Use when the user asks to handle, address, go through or fix the review comments on their PR.
 argument-hint: "[PR number or URL]"
 ---
 
-# Tame review
+# Check review
 
 Check every unresolved review comment, fix the real ones, decline the rest, reply
 and resolve.
