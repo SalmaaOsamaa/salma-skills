@@ -23,22 +23,25 @@ Four lines of text, with one blank line after the first:
 ```text
 type(scope): what it does for the product
 
-What: the technical change
-Where: the files or areas touched
-Why: the product result
+what changed, technically
+where it changed
+why it matters
 ```
 
 - **type**: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`, `style`, `build` or `ci`.
-- **scope**: one short word for the area, such as `map`, `search` or `auth`. Reuse the
-  repo's scopes when it has them.
-- **First line**: lower case, imperative ("add", "fix", never "added" or "fixes"), no
-  full stop, under 60 characters. Say what the change does for the product, not
-  which files moved.
-- **What**: the technical change in one plain sentence.
-- **Where**: the main files, components or folders. Name areas, not every file.
-- **Why**: the result for the user or the product, or the reason it was needed.
-  Don't repeat the first line.
-- Body lines under 72 characters, no full stops.
+- **scope**: one short word for the area, always in parentheses after the type, such
+  as `(map)`, `(search)` or `(auth)`. Reuse the repo's scopes when it has them.
+- **First line**: always `type(scope): subject`. Lower case, imperative ("add", "fix",
+  never "added" or "fixes"), no full stop, under 60 characters. Say what the change
+  does for the product, not which files moved.
+- **Line 2, what**: the technical change, starting with a verb such as "add", "move"
+  or "stop".
+- **Line 3, where**: the main files, components or folders, starting with "in". Name
+  areas, not every file.
+- **Line 4, why**: the result for the user or the product, or the reason it was
+  needed, starting with "so". Don't repeat the first line.
+- Body lines are plain text: no labels and no colons, never "What:", "Where:" or
+  "Why:". Lower case, under 72 characters, no full stops.
 
 ## Style
 
@@ -63,7 +66,7 @@ When they do, commit with the message exactly as shown.
 ```text
 feat(search): let users filter results by price
 
-What: add a min/max price filter to the search query
-Where: search filters panel, search API service
-Why: users find places in their budget faster
+add a min/max price filter to the search query
+in the search filters panel and search API service
+so users find places in their budget faster
 ```
