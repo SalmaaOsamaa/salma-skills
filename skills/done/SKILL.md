@@ -51,6 +51,7 @@ Badges, when earned:
 - 🔧 **Fixer**: fixed three or more comments.
 - 🆕 **Opening move**: the ticket got "This ticket is ready to be tested."
 - 🔁 **Round two**: the ticket got "The required changes have been deployed…"
+- 💨 **Smoke-tested**: the smoke test ran and came back clean.
 
 ## 1. Branch
 
@@ -123,6 +124,13 @@ echo "$state"
 - `failure` or `error`, or still not ready after ten minutes: say so and stop
   before Jira.
 
+Once the preview is live, ask once:
+`🟩🟩🟩🟩🟩🟩⬜  6/7 💨 Smoke test the preview before Jira? (yes / no)`
+
+- **Yes**: run the **smoke** skill on it. If it finds a 🔴, show it and ask whether
+  to still update the ticket.
+- **No**: carry on.
+
 ## 7. Update the ticket
 
 Run the **update-ticket** skill. No ticket ID, or the ticket already has this PR's
@@ -149,6 +157,8 @@ End with the scoreboard:
 
 🏅 🛡️ Bouncer · 🔁 Round two
 ```
+
+When the smoke test ran, add a `💨 | Smoke | <result>` row after Preview.
 
 When a stage fails, the title becomes `### 💥 Quest stopped at <stage>` and the
 table stops at that stage with the reason.
