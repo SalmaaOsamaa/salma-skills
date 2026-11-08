@@ -1,6 +1,6 @@
 ---
 name: done
-description: Ship the current work end to end — branch, commit, push, open the PR, wait for the Gemini review, tame it, wait for the Vercel preview, then comment on the Jira ticket. Built on the branch-name, commit-message, tame-review and update-ticket skills.
+description: Ship the current work end to end — branch, commit, push, open the PR, wait for the Gemini review, check it, wait for the Vercel preview, then comment on the Jira ticket. Built on the branch-name, commit-message, check-review and update-ticket skills.
 disable-model-invocation: true
 argument-hint: "[ticket ID] [what the work does]"
 ---
@@ -11,6 +11,46 @@ Take the work from the working tree to a reviewed PR and an updated Jira ticket.
 Run each step with the skill it names, so the output matches running that skill on
 its own. Pass `$ARGUMENTS` to `branch-name` and use the same ticket ID all the way
 through.
+
+## Quest board
+
+Show the run as a quest, in the session only. Never put emoji or badges in a
+commit, the PR, a review reply or Jira.
+
+Start with one line:
+
+```text
+🚀 /done · GG-732 · 7 stages to clear
+```
+
+After each stage, and when a wait starts, print one progress line and nothing
+around it:
+
+```text
+🟩🟩🟩🟨⬜⬜⬜  4/7 🤖 Waiting for Gemini to read your code…
+```
+
+🟩 cleared, 🟨 in progress, ⬜ to do, ⏭️ skipped, 🟥 failed. When check-review
+stops for the go-ahead, say so:
+`🟩🟩🟩🟩🟨⬜⬜  5/7 🔍 Your move: approve the plan above`
+
+| # | Stage | Cleared |
+| --- | --- | --- |
+| 1 | 🌱 Branch | Branch planted |
+| 2 | 📦 Ship | Code pushed |
+| 3 | 🚪 PR | PR opened |
+| 4 | 🤖 Gemini | Gemini has spoken |
+| 5 | 🔍 Review | Review checked |
+| 6 | 🌐 Preview | Preview is live |
+| 7 | 🎫 Jira | Ticket updated |
+
+Badges, when earned:
+
+- 🧼 **Spotless**: the review had nothing to fix or decline.
+- 🛡️ **Bouncer**: declined at least one comment.
+- 🔧 **Fixer**: fixed three or more comments.
+- 🆕 **Opening move**: the ticket got "This ticket is ready to be tested."
+- 🔁 **Round two**: the ticket got "The required changes have been deployed…"
 
 ## 1. Branch
 
@@ -58,9 +98,9 @@ echo "$n"
 
 No review after five minutes: say so and carry on.
 
-## 5. Tame the review
+## 5. Check the review
 
-Run the **tame-review** skill on the PR. It checks with the user before it
+Run the **check-review** skill on the PR. It checks with the user before it
 pushes, replies and resolves. Nothing to answer: carry on.
 
 ## 6. Wait for the preview
@@ -85,16 +125,45 @@ echo "$state"
 
 ## 7. Update the ticket
 
-Run the **update-ticket** skill. No ticket ID: skip it and say so.
+Run the **update-ticket** skill. No ticket ID, or the ticket already has this PR's
+links: mark the stage ⏭️ skipped and say why.
 
-## Output
+## Final card
 
-End with five lines:
+End with the scoreboard:
 
-```text
-Branch: <branch>
-PR: <pr-url>
-Review: <n> fixed, <n> declined
-Preview: <preview-url>
-Jira: <posted on KEY, or skipped and why>
+```markdown
+### 🏆 Quest complete · GG-732
+
+🟩🟩🟩🟩🟩🟩🟩
+
+| | Stage | Result |
+| --- | --- | --- |
+| 🌱 | Branch | `feature/GG-732/draw-map-pins-search-chose` |
+| 📦 | Ship | 1 commit pushed |
+| 🚪 | PR | [#982](<pr-url>) |
+| 🤖 | Gemini | 3 comments |
+| 🔍 | Review | 2 fixed · 1 declined |
+| 🌐 | Preview | [Open preview](<preview-url>) |
+| 🎫 | Jira | Posted on GG-732 |
+
+🏅 🛡️ Bouncer · 🔁 Round two
 ```
+
+When a stage fails, the title becomes `### 💥 Quest stopped at <stage>` and the
+table stops at that stage with the reason.
+
+## Closing line
+
+Finish with one bold line that fits how the run went, using a real detail from it:
+the ticket, a number, a badge. Write a fresh one each time. These show the tone,
+not text to copy:
+
+| Run | Closing line |
+| --- | --- |
+| Nothing to fix | **✨ Flawless run. Gemini had nothing to say, GG-732 is with the testers.** |
+| Fixed comments | **🔧 Three fixes in, zero drama. GG on GG-732 🎮** |
+| Declined comments | **🛡️ You held the line: the real fixes are in, the noise stayed out.** |
+| Second PR on the ticket | **🔁 Round two cleared. The changes are live, over to QA.** |
+| No ticket | **🎉 Shipped! No ticket to update, so the PR speaks for itself.** |
+| Stopped | **💥 So close. Fix the preview and run /done again, it picks up right here.** |
