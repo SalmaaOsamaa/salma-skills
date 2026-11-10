@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(rebase-prs)",
+      "Bash(gh api:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh repo clone:*)",
+      "Bash(git -C:*)",
+      "Bash(yarn --cwd:*)",
+      "Bash(npm --prefix:*)",
+      "Bash(pnpm -C:*)",
+      "Bash(sleep:*)",
+      "Read(~/.cache/rebase-prs/**)",
+      "Edit(~/.cache/rebase-prs/**)"
+    ]
+  }
+}
