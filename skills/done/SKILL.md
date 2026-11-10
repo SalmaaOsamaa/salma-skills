@@ -1,6 +1,6 @@
 ---
 name: done
-description: Ship the current work end to end — branch, commit, push, open the PR, wait for the Gemini review, check it, wait for the Vercel preview, then comment on the Jira ticket. Built on the branch-name, commit-message, check-review and update-ticket skills.
+description: Ship the current work end to end — branch, commit, push, open the PR, wait for the Gemini review, check it, wait for the Vercel preview, then comment on the Jira ticket. Built on the branch-name, commit-message, pr-description, check-review and update-ticket skills.
 disable-model-invocation: true
 argument-hint: "[ticket ID] [what the work does]"
 ---
@@ -77,10 +77,7 @@ Badges, when earned:
   - Base: `staging`. A `hotfix/` branch goes to `main`.
   - Title: the commit-message first line for the whole branch, with the ticket ID
     after the colon: `feat(map): GG-732 draw the map pins the search chose`.
-  - Body: fill the repo's PR template (`.github/pull_request_template.md`, or the
-    matching one in `.github/PULL_REQUEST_TEMPLATE/`), following
-    `.github/PR_TEMPLATE_GUIDE.md` when there is one. Link the ticket as
-    `https://gathern.atlassian.net/browse/<KEY>`. No mention of AI or tools.
+  - Body: run the **pr-description** skill.
   - `gh pr create --base <base> --title '<title>' --body-file <file>`.
 
 ## 4. Wait for the Gemini review
