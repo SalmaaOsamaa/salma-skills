@@ -66,8 +66,8 @@ link instead of `Closes #`. A filled body is left alone from then on.
 
 ## 5. Write it
 
-Keep every section the template has, add none of your own, and write the least that
-fills each one.
+Keep every section the template has, add no sections of your own, and write the least
+that fills each one. The one addition is the preview line in the Checklist.
 
 **One sentence per section.** Add a second only when one genuinely cannot carry it.
 Anything longer belongs in the ticket or a `docs/` file, linked from here.
@@ -87,6 +87,19 @@ Anything longer belongs in the ticket or a `docs/` file, linked from here.
   needed) — not needed, no user-facing copy`. An item that is simply not done yet is
   not a writing problem: say so to the user and offer to do it — add the test, add
   the key — before the PR goes up. Never tick something that isn't true.
+- **Tested on the preview** — one extra line at the end of every checklist, carrying
+  the preview URL so a reviewer can open it from there:
+
+  ```text
+  - [x] Tested on the preview — <preview-url>
+  ```
+
+  Take the URL from Vercel's comment on the PR, the `[Preview]` link in its table,
+  and only when that row says `Ready`. Tick it when the preview was actually walked
+  through — the **smoke** skill counts, so does the user saying they checked it.
+  Not checked yet: offer to run **smoke** rather than ticking it. No preview yet,
+  because the body is being written before the PR or the deploy is still building:
+  leave the line out and say it goes in once the preview is live.
 - **Stacked on another PR** — one line at the top naming the PR and the merge order.
   The only line allowed outside the template's sections.
 

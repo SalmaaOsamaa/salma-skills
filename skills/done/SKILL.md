@@ -128,6 +128,9 @@ Once the preview is live, ask once:
   to still update the ticket.
 - **No**: carry on.
 
+Then add the preview line to the PR's checklist, as the **pr-description** skill
+describes.
+
 ## 7. Update the ticket
 
 Run the **update-ticket** skill. No ticket ID, or the ticket already has this PR's
