@@ -1,0 +1,391 @@
+---
+name: write-tests
+description: Turn a Jira ticket into Playwright specs — read its acceptance criteria, digest the states from its Figma design, enumerate the scenarios with named test design techniques, write the specs where this repo keeps them, run them, wire them into CI, and leave a coverage note under docs/test-cases/. Use when the user asks for test cases, tests or Playwright specs for a ticket.
+argument-hint: "<ticket key> [Figma or preview URL]"
+---
+
+# Write tests
+
+Turn a ticket into tests that fail when the feature breaks.
+
+Two things come out of a run: spec files wherever this repo keeps them, and a
+coverage note under `docs/test-cases/` saying what each one proves and what stayed
+manual.
+
+Run it after the feature works, or before it exists — then the specs fail until it
+does, and stage 6 says which.
+
+## 1. The ticket
+
+- The key comes from `$ARGUMENTS` or the current branch. None: ask for it.
+- Read it with the Atlassian MCP `getJiraIssue`, cloudId `gathern.atlassian.net`,
+  view `evidence`: summary, type, description, the Acceptance Criteria field,
+  parent, links and attachments.
+- The Acceptance Criteria field is empty or still the template ("Given:
+  Precondition…"): take the criteria from the description's own Acceptance Criteria
+  section, or from the parent. A sub-task: read its parent for the bigger picture.
+- A bug: the **Steps to Reproduce**, **Actual Result** and **Expected Result**
+  fields are the criteria. A jam.dev or Loom link in those fields beats the prose —
+  watch it before writing anything.
+- Note the description's **Out of Scope** and the platforms. Only Mobile Web and
+  Desktop Web apply to this repo.
+- No criteria anywhere: say what's missing and ask. A test written against a guess
+  passes against the wrong behaviour.
+
+## 2. The design
+
+The ticket's Figma link — the Design field, a link in the description, or
+`$ARGUMENTS`. None, or the Figma MCP isn't connected: say so, work from the ticket
+and the code, and mark the scenarios a design would have settled as unverified.
+
+From `figma.com/design/<fileKey>/<name>?node-id=<nodeId>` take the file key and the
+node id, turning `-` into `:`. Then `create_session` with that file key before any
+other Figma call.
+
+- `get_metadata` on the node: every frame the designer drew. Each frame is a state
+  someone has to test.
+- `get_screenshot`: what it should look like, and which viewport each frame is for.
+- `get_design_context` only when the exact copy, the component variant or the
+  spacing decides a scenario. Load the **figma-design-to-code** skill first — the
+  Figma MCP requires it.
+
+What the design gives that the ticket usually doesn't:
+
+| In the design | The scenarios it forces |
+| --- | --- |
+| An empty state | No results, no items, nothing saved yet |
+| A loading or skeleton frame | Slow response: skeleton first, then the content |
+| An error frame | The request fails: that message, not a blank screen |
+| A disabled button | The guard that keeps it disabled, and what frees it |
+| Long names, long prices, two-line labels | The longest content the design allows |
+| A zero, a one and a many | Singular and plural copy, in both languages |
+| Separate mobile and desktop frames | Both viewports, wherever they differ |
+| Arabic and English frames | Both locales, and right-to-left |
+
+Go through every frame in the node, not the first few. A frame nobody tested is a
+state nobody tested. A frame that contradicts the acceptance criteria: don't pick a
+winner — say which two disagree and ask.
+
+## 3. Enumerate the scenarios
+
+List every scenario before writing a line of code, and name the technique that
+produced each one. Depth follows risk: a P1 on the booking or payment path earns
+every pass below; a one-AC copy or config change earns pass 1 and the locale row,
+and says so rather than padding itself out. Aim past 30 executed scenarios on a
+real feature.
+
+### Pass 1 — partition, then push the edges
+
+**Equivalence partitioning.** Group the inputs that travel the same code path. Read
+the code to decide — don't assume either way. GG-858's four navbar categories
+(شاليه / استراحات / منتجعات / فندقية) are *one* partition if a single handler routes
+them all, and four if each has its own branch. This is what tells you whether a ×4
+loop is coverage or padding.
+
+Then per partition:
+
+- the happy path, worded as the criterion words it;
+- **boundary value analysis**: first value in range, last, one past each end, zero,
+  empty, and the longest value the design allows;
+- one negative: the wrong input, the refused action, the thing that must not happen.
+
+Split a criterion holding two behaviours into two, then do all three for each.
+
+### Pass 2 — the state machine
+
+Trigger: the feature has modes, views, filters, steps or navigation. Most of the
+Map Enhancements epic does.
+
+List the states, list the events, then fill in the table — for every state and
+event, the state it must land in:
+
+| State ↓ / Event → | Category from navbar | List opens | Back |
+| --- | --- | --- | --- |
+| Map V2, no category | Map V2, category applied | Map V2, list open | previous page |
+| Map V2, category applied | Map V2, other category | Map V2, list open | Map V2, no category |
+| Map V2, list open | Map V2, list open, category applied | — | Map V2, list closed |
+
+One scenario per transition the feature promises, and one per transition it
+forbids. **Legacy map is a forbidden state on every row** — that cell is what
+GG-858 was, and a transition table holds it whether or not anyone thought to test
+it. A cell you can't fill is a question for the ticket, not a guess.
+
+### Pass 3 — the decision table
+
+Trigger: the ticket is rules rather than navigation — price, eligibility, discount,
+permission, availability. GG-742's full-stay price is this shape.
+
+Conditions down the side, one column per rule, the outcome at the bottom:
+
+| | R1 | R2 | R3 | R4 |
+| --- | --- | --- | --- | --- |
+| Full stay selected | Y | Y | N | N |
+| Weekend night in range | Y | N | Y | N |
+| **Price shown** | full-stay | full-stay | nightly+weekend | nightly |
+
+One scenario per column. A combination nobody can name the outcome for is a gap in
+the ticket — ask rather than inventing the rule.
+
+### Pass 4 — the risk classes
+
+What sends tickets back from QA in this app. Take every row the change touches:
+
+| # | Risk class | The scenario |
+| --- | --- | --- |
+| 1 | **Missing locale key** | Both locales render real copy — no raw `search.card.title` on screen |
+| 2 | **RTL layout** | Arabic: direction, alignment, chevrons, carousels, anything with a left or a right |
+| 3 | **First load vs client nav** | Hard-refresh the page, then reach the same page by clicking into it |
+| 4 | **Design states** | Every frame from stage 2 — empty, loading, error, disabled, longest content |
+| 5 | **Viewport** | 390×844 and 1440×900, wherever the design differs between them |
+| 6 | **Guest vs signed in** | The unauthenticated path, which is most of the traffic |
+| 7 | **Regression on shared surfaces** | The pages the change really reaches — the 🔴 list from `/impact`, plus `/` and `/search` |
+| 8 | **Console and network** | No new console errors, no 4xx or 5xx to the app's own API |
+
+### Pass 5 — combine the dimensions
+
+The dimensions are locale (`ar`, `en`), viewport (390×844, 1440×900), auth (guest,
+signed in) and anything pass 1 left as a real partition. Count the full grid first.
+
+**At or under about 30 combinations**, run every scenario under every project:
+
+| Runs under | Which scenarios |
+| --- | --- |
+| Arabic, mobile 390×844 | all — this is what a guest gets by default |
+| Arabic, desktop 1440×900 | all |
+| English, desktop 1440×900 | all |
+| English, mobile 390×844 | the ones whose layout the ticket touches |
+
+**Over that, go pairwise.** Generate a set where every pair of values from any two
+dimensions appears in at least one combination — PICT or `allpairspy` — and make
+those the projects. Four categories × two locales × two viewports × two auth states
+is 64 combinations; all-pairs covers it in about ten. The premise is that
+interaction defects need only two values to collide, so pairs buy most of the catch
+for a fraction of the runtime. Say in the note which set was generated and why.
+
+Never write the same assertion once per locale. The projects do the multiplying.
+
+### Then check the altitude
+
+Before any spec exists, push each scenario to the cheapest level that can prove it:
+
+| Scenario | Level |
+| --- | --- |
+| Every key in `arabic.ts` exists in `english.ts` | unit |
+| Price maths, date ranges, formatters, slug builders | unit |
+| A component's empty, error and disabled render | component |
+| Routing, navigation, the state machine, the risk classes | E2E |
+
+A scenario that doesn't need a browser doesn't get one — risk class 1 is one unit
+test over the locale files, not two E2E assertions per page. Say which scenarios
+moved down and where they went.
+
+The unit and component rows go to the **unit-tests** skill, which owns the runner,
+the file naming and the case tables at that level: hand it the list rather than
+writing those here. Only the E2E row carries on into stage 4.
+
+### Then show the list
+
+Grouped by criterion, each scenario carrying the pass that produced it. Mark which
+stay manual: anything that needs booking, paying, signing up or creating real data
+is manual, and a test never makes it. Out of Scope stays out and goes in the note
+as not covered, with the reason.
+
+## 4. Where the specs go
+
+Follow this repo. Look, in order:
+
+1. `playwright.config.*` — the projects, the `baseURL`, the locale and viewport
+   setup already defined.
+2. The spec folder it points at: `e2e/`, `tests/`, `playwright/`, `src/__tests__/`.
+3. The `test`, `e2e` or `test:e2e` script in `package.json`.
+
+Read the two newest specs in that folder. Their location, file naming, fixtures,
+helpers and setup win over anything below — match them and stop reading here.
+
+**The repo has no Playwright.** Then there is nowhere to put the scripts yet, so
+propose this and ask once before creating it. A runner, its config and its CI job
+are a bigger decision than one ticket's tests, and the answer holds for every run
+after this one.
+
+```text
+e2e/
+├─ fixtures/
+│  ├─ locale.ts                    the ar and en contexts the projects use
+│  └─ auth.ts                      the storageState for guest and signed in
+├─ <area>/
+│  └─ <KEY>-<slug>.spec.ts         one file per ticket, area from the route
+playwright.config.ts               the projects from pass 5
+```
+
+`<area>` comes from the route the feature lives on — `search/`, `booking/`,
+`property/` — so specs sit beside the ones for the same part of the app. The slug
+matches the branch, the way `docs-write` does.
+
+Whatever the config already carries, these four have to be in it:
+
+- **Projects** — one per combination chosen in pass 5, each pinning its locale and
+  viewport. `baseURL` from the config, or a preview URL in `$ARGUMENTS`.
+- **`storageState`** — guest and signed-in as project settings, not a sign-in
+  walked through the UI in every spec.
+- **`trace: 'on-first-retry'`** — stage 6 has to tell flaky from broken, and a
+  trace is what makes that a finding instead of a guess.
+- **Per-project snapshot baselines** — Playwright scopes them by project already,
+  so an Arabic mobile baseline never gets compared against English desktop.
+
+## 5. Write the specs
+
+- `test.describe` per acceptance criterion, one `test` per scenario from stage 3.
+  The projects supply the locale and the viewport — a test body never mentions
+  either unless that scenario is specifically about one.
+- The test title is the scenario: what it does and what should happen. It is the
+  only explanation the file gets — no comments, in these files least of all.
+- Selectors in order: `getByRole` with an accessible name, then `getByLabel`, then
+  the repo's own test id. Never a CSS class, and never visible Arabic or English
+  copy unless that test pins the locale — the words move with the locale files.
+- **Stub the network for every design state.** Empty, slow and failing responses
+  can't be produced reliably against a live API, so `page.route` them:
+
+```ts
+await page.route('**/api/map/units*', route => route.fulfill({ json: { units: [] } }))
+await page.route('**/api/map/units*', route => route.abort('failed'))
+```
+
+- **Screenshot what DOM assertions read poorly.** `toHaveScreenshot()` for RTL
+  layout, for the longest-content frames, and for "is this even the right
+  component" — GG-858 was the old map rendering, and a baseline catches that with
+  no knowledge of test ids at all.
+- **`expect.soft()`** when one scenario makes several independent checks, so the
+  run reports all of them instead of stopping at the first.
+- **Tag `@critical`** on pass 1's happy paths and pass 2's forbidden transitions.
+  Stage 6 runs those on every PR and the rest nightly.
+- An **axe pass** (`@axe-core/playwright`) on each page the ticket touches. It
+  catches real defects and it hands you the accessible names `getByRole` depends
+  on.
+- Wait for state, not for time: `expect(...).toBeVisible()`, `toHaveURL`,
+  `waitForResponse`. No `waitForTimeout`.
+- Assert what the criterion promises, not that the page rendered. A test that only
+  checks nothing crashed proves nothing.
+- Shared setup goes in a fixture, not copied into every file. Thirty scenarios with
+  copied setup is a file nobody will keep updated.
+- Real URLs for dynamic routes come from `ROUTES` in `lighthouserc.js`.
+
+## 6. Run them
+
+Run the new specs with the repo's own command. Report what happened, exactly.
+
+- **Per PR**: `--grep @critical` across all projects. **Nightly**: the full suite,
+  `--shard=1/4` in CI so the wall clock stays reasonable. Say which of the two this
+  run was. Stage 7 is what makes both of them actually happen without you.
+- Green: how many scenarios, on which projects.
+- Red: open the trace before touching anything. A wrong selector or a bad wait is
+  the test's fault — fix it. The app doing what a criterion forbids is a bug — leave
+  the test failing, name the criterion and the transition it breaks, and offer
+  `/repro`.
+- A changed screenshot is not automatically a pass or a fail. Look at the diff: an
+  intended redesign updates the baseline, anything else is a finding.
+- Never loosen an assertion, skip a test or widen a timeout to get green. A test
+  that passes on broken behaviour is worse than no test at all.
+- Flaky across runs: say so, name the scenario, and attach the trace. Don't retry
+  it into passing.
+- One project fails while the others pass — usually Arabic, usually mobile. Say
+  which project, because that is the bug.
+
+## 7. Keep them running
+
+A spec that only runs when someone asks for it protects nothing a week later. The
+suite earns its keep in the PR checks, so wiring it there is part of writing it.
+
+Look in `.github/workflows/` first.
+
+- **A job already runs the suite**: check the new specs are inside what it runs —
+  its path filter, its project list, its `--grep`. They aren't: widen it, and say
+  what you widened.
+- **No job**: propose one and ask once, the way stage 4 asks about the runner. CI
+  minutes and a check everyone has to wait for are a team decision, not a ticket's.
+
+What the job needs, when it's new:
+
+- **On `pull_request`**: `--grep @critical` across every project from pass 5. This
+  is the gate, so it has to come back inside about ten minutes — people learn to
+  ignore anything slower. Over that, `--shard` it across a job matrix.
+- **Nightly on a schedule**: the full suite, every project, no `--grep`.
+- **Against what**: the Vercel preview for the commit — wait for the deployment,
+  pass its URL as `baseURL` — or a production build served inside the job. Pick one
+  and say which. Never point a PR run at production.
+- **`retries: 2` in CI, `0` locally.** Locally a retry hides a test worth fixing; in
+  CI it separates a flake from a failure, and `trace: 'on-first-retry'` from stage 4
+  is what makes that readable. A spec that stays flaky gets fixed or deleted, never
+  left retrying — and `/regress` when it turns out to be the app.
+- **Upload the HTML report, the traces and the failure screenshots** as artifacts,
+  on failure and on success. A red run with nothing to open gets rerun until it
+  passes, which is how a real failure becomes a habit.
+- **Pin and cache the browser install** — `npx playwright install --with-deps
+  chromium` at the version in `package.json` — or the job spends most of its minutes
+  downloading.
+
+Then say what the suite costs: how long the PR run takes and how long nightly takes.
+That number is why the next person keeps it or guts it.
+
+Making the check **required** on the branch blocks every PR in the repo, including
+other people's. Leave it last, say that's what it does, and let the user decide.
+
+## 8. The coverage note
+
+`docs/test-cases/<KEY>-<slug>.md`, slug from the branch so it matches what
+`docs-write` writes: `feature/GG-822/keep-map-view-while-browsing` gives
+`docs/test-cases/GG-822-keep-map-view-while-browsing.md`.
+
+The full enumeration lives here — all of it, including the scenarios that never
+became code. It is cheap to write down and it is the record QA reads.
+
+```markdown
+# <KEY> — <title>
+
+Scenarios: 14 E2E · 3 unit · 52 executed across 4 projects · 6 manual · 2 not covered
+Projects: full grid · pairwise set from PICT, 64 combinations covered in 10
+
+## Covered
+
+| # | Scenario | Criterion | Technique | Level | Projects | Spec |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Keeps the viewport when the list opens | AC1 | state transition | E2E | all 4 | `e2e/search/GG-822-map-viewport.spec.ts` › keeps the viewport when the list opens |
+| 2 | Shows the empty state with no results | AC1 | risk 4, design frame | E2E | all 4 | same file › shows the empty state with no results |
+| 3 | Every Arabic key exists in English | AC1 | risk 1 | unit | — | `src/__tests__/utils/locales.test.ts` |
+
+## State machine
+
+The table from pass 2, with the transition each scenario covers.
+
+## Manual only
+
+| Scenario | Why it isn't automated |
+| --- | --- |
+
+## Not covered
+
+| Scenario | Why |
+| --- | --- |
+
+## Written against
+```
+
+Under **Written against**, the design frames the scenarios came from, with their
+node links, so the next person can see what the specs were measured by.
+
+## Output
+
+One line, then the table:
+
+```text
+🧪 GG-822 · 17 written · 52 executed · 50 passing · 6 manual · pairwise, 10 projects
+```
+
+| # | Scenario | Criterion | Technique | Projects | Result |
+| --- | --- | --- | --- | --- | --- |
+
+🟢 passing, 🔴 failing, ✋ manual, ⬜ not covered. Then the spec paths and the note
+path. Give each 🔴 its criterion, its project, its trace, and whether it's the test
+or the app.
+
+End with one bold line, fresh each time, such as
+**🧪 Fifty-two scenarios on the board. QA will have to work for it now.**
