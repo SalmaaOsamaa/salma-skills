@@ -1,6 +1,6 @@
 ---
 name: sync-skills
-description: Bring this machine's Claude Code setup up to date from the salma-skills repo — pull it, copy every skill into ~/.claude/skills and CLAUDE.md into ~/.claude, and clear out skills the repo renamed or removed. Use when the user asks to sync, install or update their skills.
+description: Bring this machine's Claude Code setup up to date from the salma-skills repo — pull it, copy every skill into ~/.claude/skills and CLAUDE.md into ~/.claude, merge settings.json into ~/.claude/settings.json, and clear out skills the repo renamed or removed. Use when the user asks to sync, install or update their skills.
 ---
 
 # Sync skills
@@ -31,6 +31,9 @@ using `diff -rq`:
 
 Compare `CLAUDE.md` with `~/.claude/CLAUDE.md` the same way.
 
+For `settings.json`, compare only the keys the repo file has with the same keys
+in `~/.claude/settings.json`. Every other key there belongs to this machine.
+
 Skills the repo used to have:
 `git -C <repo> log --no-renames --diff-filter=D --name-only --format= -- skills/`.
 Any of those still installed, and no longer in the repo, are 🗑️ **stale**, like an
@@ -43,6 +46,9 @@ alone.
 
 - `CLAUDE.md` differs: show the diff and ask before overwriting, since this machine
   may hold changes worth keeping. If so, copy them into the repo instead.
+- `settings.json` differs: set each of the repo's keys in `~/.claude/settings.json`
+  and leave every other key as it is. Create the file if it's missing. Never
+  replace the whole file — it holds this machine's model, theme and plugins.
 - New and updated skills: replace the whole folder so files removed in the repo go
   too: `rm -rf ~/.claude/skills/<name> && cp -r <repo>/skills/<name> ~/.claude/skills/`.
 - Stale skills: list them and remove them after the go-ahead.
