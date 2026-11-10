@@ -1,0 +1,136 @@
+---
+name: sharpen
+description: Find the holes in a ticket before any code is written — the questions whose answer would change what you build — split them into the ones that block and the ones you can assume, and post the blocking ones on Jira. Use when the user asks what's unclear or missing in a ticket, what to ask before coding, or to sharpen the acceptance criteria.
+argument-hint: "<ticket key> [Figma URL]"
+---
+
+# Sharpen
+
+Most of what comes back from QA as a bug was a question nobody asked.
+
+A ticket says what should happen when everything goes right. The code has to decide
+what happens the rest of the time, and whoever writes it decides by guessing. This
+skill finds those guesses while they are still cheap, and turns the ones that matter
+into questions on the ticket.
+
+**This skill changes no code.** It ends with questions and stated assumptions.
+
+## 1. The ticket
+
+- The key comes from `$ARGUMENTS` or the current branch. None: ask for it.
+- Read it with the Atlassian MCP `getJiraIssue`, cloudId `gathern.atlassian.net`,
+  view `evidence`: summary, type, description, the Acceptance Criteria field,
+  parent, links, comments and attachments.
+- Read the comments. Half the answers are already there, and a question that was
+  answered in a comment must not be asked again.
+- The Acceptance Criteria field is empty or still the template ("Given:
+  Precondition…"): take the criteria from the description's own Acceptance Criteria
+  section, or from the parent.
+- Note **Out of Scope** and the platforms. Only Mobile Web and Desktop Web apply to
+  this repo.
+
+## 2. The design
+
+The Figma link from the Design field, the description, or `$ARGUMENTS`. None, or the
+Figma MCP isn't connected: say so and work from the ticket — and say that every
+state question below is then unanswered rather than fine.
+
+`create_session` with the file key first, then `get_metadata` on the node for every
+frame, and `get_screenshot` for what they look like. Each frame is a state the code
+has to handle. A state with no frame and no criterion is a hole, and that is most of
+what this skill finds.
+
+## 3. Find the holes
+
+Go through these against the criteria and the frames. Each row is a question only
+when the ticket and the design both leave it open.
+
+| The hole | The question |
+| --- | --- |
+| A list, a count or a search with no empty frame | What shows when there is nothing — copy, and is there an action |
+| No error frame, and a request that can fail | What the guest sees when it fails, and can they retry |
+| No loading frame on something slow | Skeleton, spinner or the old content, while it loads |
+| A number with no bound: "nearby", "recent", "top" | How many, within what distance, over what period |
+| Copy in one language only | The other language's wording, from whoever owns the copy |
+| A design frame that contradicts a criterion | Which one wins — never pick one yourself |
+| Desktop frames only, and the platform says Mobile Web | What mobile shows where the layout can't hold it |
+| "Same as X" or "like the old one" | Where X's behaviour is written down, because "same" never survives contact |
+| A signed-in action with no guest frame | What a guest sees — sign-in prompt, hidden, or disabled |
+| Data the API doesn't return yet | Which endpoint, does it exist, and who is building it |
+| A criterion you cannot fail: "fast", "smooth", "clear" | The version with a number in it, or drop it from the criteria |
+| Nothing under Out of Scope | What this ticket explicitly does not include |
+| A parent or linked story covering the same surface | Which of the two owns the behaviour where they meet |
+| A permission, a role or a flag mentioned once | Both sides of it, and which is the default today |
+
+Then the one that matters most in this app: for every criterion, ask what happens in
+Arabic, right to left, on a 390-wide screen, on a hard refresh. When the ticket and
+the design answer none of those, that is one question, not four.
+
+## 4. Blocking, or assumed
+
+Not every hole is worth stopping for. Sort each one:
+
+- **Blocking** — you cannot write the code without the answer, or writing it the
+  wrong way means throwing the work away. Missing copy for a whole screen, a
+  contradiction between design and criteria, an endpoint that may not exist.
+- **Assumed** — there is an obvious reasonable answer and being wrong costs a small
+  edit. Write the assumption down as a sentence, build on it, and let the answer
+  arrive while the code does.
+
+Be strict about this split. Six blocking questions stops a ticket for a day; one
+does not. Most holes are assumptions, and a stated assumption that turns out wrong
+is a normal day — an unstated one is the bug.
+
+## 5. Ask them
+
+One comment on the ticket, with the blocking questions only. Assumptions go to the
+user, not to Jira, unless the user asks to confirm one there.
+
+- Numbered, one line each, no preamble and no restating of the ticket. The reporter
+  has read it.
+- Each question answerable with a sentence: not "what about the empty state" but
+  "with no saved properties, does the tab show the empty frame or hide itself".
+- Address it to whoever can answer — the reporter, or the designer for a frame.
+  Plain name, no `@` mention unless the user asks for one.
+- **Show the user the exact text and ask once before posting.** Never post to Jira
+  without the go-ahead.
+- Post it with the Atlassian MCP `addOrEditJiraIssueComment`. No emoji and no
+  markdown flourish in Jira.
+- The user says no: keep the questions in the output and say they weren't posted.
+
+## 6. Hand it on
+
+- To `/kickoff`: the blocking questions are its **Ask before coding** list, and the
+  assumptions belong in the map.
+- To the PR later: every assumption that was never answered goes in the PR
+  description, so the reviewer sees the decision rather than discovering it.
+- To `/write-tests`: every answer becomes a scenario, and every assumption becomes
+  a test that pins the behaviour you chose.
+
+## Output
+
+One line, then the two lists:
+
+```text
+🔎 GG-822 · 3 blocking · 5 assumed · 1 contradiction
+```
+
+**🛑 Blocking**
+
+| # | Question | Who answers |
+| --- | --- | --- |
+
+**🤔 Assumed**
+
+| Assumption | If it's wrong |
+| --- | --- |
+
+Give the contradiction its own line with both sides — the criterion as worded and
+the frame that disagrees, with its node link — because that one is not a question,
+it is a decision somebody has to make.
+
+Then whether the comment was posted, and the ticket link.
+
+End with one bold line, fresh each time, such as
+**🔎 Three questions now beats three bugs in QA. Posted on GG-822.** or
+**🔎 Nothing left open — that's a rare ticket. Go build it.**

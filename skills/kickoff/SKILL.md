@@ -82,9 +82,11 @@ Improvement is `enhancement`. Don't push. `/done` does that.
 - **What came before**: PRs for the parent and related tickets
   (`gh search prs <KEY> --repo <owner>/<repo>`), and notes in `docs/` or `plans/`
   that name them.
-- **What to ask**: anything the ticket leaves open that would change the code, such
-  as missing criteria, unclear edge cases, Arabic copy not given, or a conflict with
-  a related story.
+- **What to ask**: run the **sharpen** skill. It goes back over the ticket and the
+  design for the questions whose answer would change the code, splits them into the
+  ones that block and the ones you can build on as a stated assumption, and offers
+  to post the blocking ones on the ticket. Its two lists are the last two blocks of
+  the card below.
 
 ## Final card
 
@@ -111,7 +113,14 @@ Improvement is `enhancement`. Don't push. `/done` does that.
 
 **❓ Ask before coding**
 - …
+
+**🤔 Building on**
+- …
 ```
+
+Under **Ask before coding**, only what blocks the work, and whether it was posted on
+the ticket. Under **Building on**, the assumptions the code will carry until someone
+answers — each one a sentence, so the PR description can quote it later.
 
 End with one bold line, fresh each time, such as
 **🗺️ Map's drawn. Go build, /done is waiting at the finish line.**
