@@ -1,6 +1,6 @@
 ---
 name: done
-description: Ship the current work end to end — branch, commit, push, open the PR, wait for the Gemini review, check it, wait for the Vercel preview, then comment on the Jira ticket. Built on the branch-name, commit-message, pr-description, check-review and update-ticket skills.
+description: Ship the current work end to end — branch, run the repo's checks, commit, push, open the PR, wait for the Gemini review, check it, wait for the Vercel preview, then comment on the Jira ticket. Built on the branch-name, gate, commit-message, pr-description, check-review and update-ticket skills.
 disable-model-invocation: true
 argument-hint: "[ticket ID] [what the work does]"
 ---
@@ -20,32 +20,34 @@ commit, the PR, a review reply or Jira.
 Start with one line:
 
 ```text
-🚀 /done · GG-732 · 7 stages to clear
+🚀 /done · GG-732 · 8 stages to clear
 ```
 
 After each stage, and when a wait starts, print one progress line and nothing
 around it:
 
 ```text
-🟩🟩🟩🟨⬜⬜⬜  4/7 🤖 Waiting for Gemini to read your code…
+🟩🟩🟩🟩🟨⬜⬜⬜  5/8 🤖 Waiting for Gemini to read your code…
 ```
 
 🟩 cleared, 🟨 in progress, ⬜ to do, ⏭️ skipped, 🟥 failed. When check-review
 stops for the go-ahead, say so:
-`🟩🟩🟩🟩🟨⬜⬜  5/7 🔍 Your move: approve the plan above`
+`🟩🟩🟩🟩🟩🟨⬜⬜  6/8 🔍 Your move: approve the plan above`
 
 | # | Stage | Cleared |
 | --- | --- | --- |
 | 1 | 🌱 Branch | Branch planted |
-| 2 | 📦 Ship | Code pushed |
-| 3 | 🚪 PR | PR opened |
-| 4 | 🤖 Gemini | Gemini has spoken |
-| 5 | 🔍 Review | Review checked |
-| 6 | 🌐 Preview | Preview is live |
-| 7 | 🎫 Jira | Ticket updated |
+| 2 | 🚦 Gate | Checks green |
+| 3 | 📦 Ship | Code pushed |
+| 4 | 🚪 PR | PR opened |
+| 5 | 🤖 Gemini | Gemini has spoken |
+| 6 | 🔍 Review | Review checked |
+| 7 | 🌐 Preview | Preview is live |
+| 8 | 🎫 Jira | Ticket updated |
 
 Badges, when earned:
 
+- 🚦 **Green light**: the gate passed on the first run, nothing to fix.
 - 🧼 **Spotless**: the review had nothing to fix or decline.
 - 🛡️ **Bouncer**: declined at least one comment.
 - 🔧 **Fixer**: fixed three or more comments.
@@ -60,7 +62,21 @@ Badges, when earned:
   come along.
 - Already on a work branch: keep it.
 
-## 2. Commit and push
+## 2. Gate
+
+Run the **gate** skill. Types, lint, unit tests and the build, before any of this
+leaves the machine.
+
+- All green: carry on.
+- Red and it belongs to this change: the gate fixes what it can. Nothing left red
+  gets pushed — stop the quest at this stage rather than opening a PR that Gemini
+  and CI will both fail. `🟥` and the reason.
+- Red but pre-existing on the base branch: the gate says so. Carry on, and put that
+  line in the final card so it isn't mistaken for this PR's.
+- The user says to push anyway: that's their call. Push, and say in the PR
+  description's own words what is failing and why it went up.
+
+## 3. Commit and push
 
 - Uncommitted changes: check `git status` first and leave out anything that looks
   like secrets, local config or build output. Ask if unsure. Stage the rest, write
@@ -68,11 +84,11 @@ Badges, when earned:
 - `git push -u origin <branch>`. Never force-push.
 - Nothing to commit or push: carry on.
 
-## 3. Pull request
+## 4. Pull request
 
 `gh pr view` first.
 
-- **A PR exists**: carry on to step 5. Gemini only reviews new PRs, so skip step 4.
+- **A PR exists**: carry on to step 6. Gemini only reviews new PRs, so skip step 5.
 - **No PR**: open one.
   - Base: `staging`. A `hotfix/` branch goes to `main`.
   - Title: the commit-message first line for the whole branch, with the ticket ID
@@ -80,9 +96,9 @@ Badges, when earned:
   - Body: run the **pr-description** skill.
   - `gh pr create --base <base> --title '<title>' --body-file <file>`.
 
-## 4. Wait for the Gemini review
+## 5. Wait for the Gemini review
 
-Only for a PR opened in step 3. Gemini reviews in one to two minutes. Run this in the
+Only for a PR opened in step 4. Gemini reviews in one to two minutes. Run this in the
 background and wait for it to finish:
 
 ```bash
@@ -96,12 +112,12 @@ echo "$n"
 
 No review after five minutes: say so and carry on.
 
-## 5. Check the review
+## 6. Check the review
 
 Run the **check-review** skill on the PR. It checks with the user before it
 pushes, replies and resolves. Nothing to answer: carry on.
 
-## 6. Wait for the preview
+## 7. Wait for the preview
 
 Wait for the Vercel preview of the last pushed commit. Run this in the background
 and wait for it to finish:
@@ -122,7 +138,7 @@ echo "$state"
   before Jira.
 
 Once the preview is live, ask once:
-`🟩🟩🟩🟩🟩🟩⬜  6/7 💨 Smoke test the preview before Jira? (yes / no)`
+`🟩🟩🟩🟩🟩🟩🟩⬜  7/8 💨 Smoke test the preview before Jira? (yes / no)`
 
 - **Yes**: run the **smoke** skill on it. If it finds a 🔴, show it and ask whether
   to still update the ticket.
@@ -131,7 +147,7 @@ Once the preview is live, ask once:
 Then add the preview line to the PR's checklist, as the **pr-description** skill
 describes.
 
-## 7. Update the ticket
+## 8. Update the ticket
 
 Run the **update-ticket** skill. No ticket ID, or the ticket already has this PR's
 links: mark the stage ⏭️ skipped and say why.
@@ -143,11 +159,12 @@ End with the scoreboard:
 ```markdown
 ### 🏆 Quest complete · GG-732
 
-🟩🟩🟩🟩🟩🟩🟩
+🟩🟩🟩🟩🟩🟩🟩🟩
 
 | | Stage | Result |
 | --- | --- | --- |
 | 🌱 | Branch | `feature/GG-732/draw-map-pins-search-chose` |
+| 🚦 | Gate | 4 checks green |
 | 📦 | Ship | 1 commit pushed |
 | 🚪 | PR | [#982](<pr-url>) |
 | 🤖 | Gemini | 3 comments |
