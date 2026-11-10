@@ -1,14 +1,16 @@
 ---
 name: release
-description: Release staging to main — open or refresh the release PR with every ticket in it and its Jira link, warn about tickets that aren't signed off, and once the release merges, move its tickets to Done. Shown as a quest, like /done.
+description: Release staging to main — open or refresh the release PR with every ticket in it and its Jira link, and warn about tickets that aren't signed off. Shown as a quest, like /done.
 disable-model-invocation: true
 argument-hint: "[version, like v5.12.0]"
 ---
 
 # Release
 
-Take what's on `staging` to `main` as a release PR, and close its tickets once it
-lands.
+Take what's on `staging` to `main` as a release PR.
+
+Jira moves the tickets to Done by itself once the release merges. This skill never
+changes a ticket's status — it only reads them.
 
 ## Quest board
 
@@ -16,13 +18,13 @@ Show the run as a quest, in the session only. Never put emoji or badges in the P
 or Jira.
 
 ```text
-🚀 /release · v5.12.0 · 5 stages to clear
+🚀 /release · v5.12.0 · 4 stages to clear
 ```
 
 After each stage, and when one waits on the user, one progress line:
 
 ```text
-🟩🟩🟨⬜⬜  3/5 📝 Writing the release notes…
+🟩🟩🟨⬜  3/4 📝 Writing the release notes…
 ```
 
 🟩 cleared, 🟨 in progress, ⬜ to do, ⏭️ skipped, 🟥 stopped.
@@ -33,19 +35,15 @@ After each stage, and when one waits on the user, one progress line:
 | 2 | 🎫 Tickets | Tickets checked |
 | 3 | 📝 Notes | Notes written |
 | 4 | 🚀 PR | Release PR is up |
-| 5 | 🏁 Release | Tickets closed |
 
 ## 1. Scan
 
 1. `git fetch origin main staging`.
-2. **Close the last release first.** Find the last merged release PR:
-   `gh pr list --base main --head staging --state merged --limit 1`. If any of its
-   tickets are still in **Ready for Deployment**, run stage 5 for them now.
-3. What `staging` has that `main` doesn't:
+2. What `staging` has that `main` doesn't:
    `gh api repos/<owner>/<repo>/compare/main...staging --jq '.commits[] | .commit.message | split("\n")[0]'`.
    Each squashed commit ends with its PR number, like `(#950)`.
-4. Nothing ahead: say `staging and main are level, nothing to ship` and stop.
-5. An open release PR (`gh pr list --base main --head staging --state open`): refresh
+3. Nothing ahead: say `staging and main are level, nothing to ship` and stop.
+4. An open release PR (`gh pr list --base main --head staging --state open`): refresh
    it instead of opening a new one.
 
 ## 2. Tickets
@@ -88,23 +86,12 @@ Show the summary table and the title, and wait for the go-ahead. Then:
 
 Never merge it. Merging is the team's call.
 
-## 5. Release
-
-Only for tickets in a release PR that has merged.
-
-1. List the tickets still in **Ready for Deployment** and wait for the go-ahead.
-2. For each, find the transition that leads to **Done** with the Atlassian MCP
-   operation `listJiraIssueTransitions` (through `executeRead`), then move it with
-   `transitionJiraIssue`. If the transition asks for fields, read them with
-   `expand: "transitions.fields"` and ask the user for the values.
-3. Leave other people's tickets alone unless the user says to move them too.
-
 ## Final card
 
 ```markdown
 ### 🚀 Release ready · v5.12.0
 
-🟩🟩🟩🟩⏭️
+🟩🟩🟩🟩
 
 | | Ticket | What ships | PR |
 | --- | --- | --- | --- |
@@ -114,10 +101,9 @@ Only for tickets in a release PR that has merged.
 Release PR: [#990](<pr-url>)
 ```
 
-After stage 5, the title becomes `### 🏁 Shipped · v5.12.0` and each row shows its
-new status. If a stage stops, the title becomes `### 💥 Release stopped at <stage>` with
-the reason.
+If a stage stops, the title becomes `### 💥 Release stopped at <stage>` with the
+reason.
 
 End with one bold line that fits the run, fresh each time, such as
 **🚀 v5.12.0 is on the launchpad: 4 tickets, 1 still in QA. Your call before it
-merges.** or **🏁 Shipped! 4 tickets closed, v5.12.0 is live.**
+merges.** or **🚀 One ticket, one PR, straight through to main. Merge when ready.**
