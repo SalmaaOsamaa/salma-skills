@@ -65,4 +65,6 @@ change nothing.
 
 One line: reproduced or not, the document path, and the mechanism in a sentence.
 
-To fix it, run `/kickoff` on the ticket and work from the document.
+To fix it, run `/kickoff` on the ticket, then `/regress` with this document. It
+turns the mechanism above into a test that fails first, so the fix is proved rather
+than assumed.
