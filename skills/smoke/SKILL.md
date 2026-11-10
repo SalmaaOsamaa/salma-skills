@@ -19,7 +19,10 @@ Click through the preview before QA does, and see if anything smokes.
 ## 2. Pick the pages
 
 - **What the change touches**: files under `src/pages/` map straight to routes. For
-  a component or container, follow its imports up to the pages that use it.
+  a component or container, follow its imports up to the pages that use it. The
+  **impact** skill does that trace and ranks what comes out of it — when it has run
+  on this branch, take its 🔴 rows instead of tracing again, and when it hasn't and
+  the change is in shared code, run it first.
 - **What the ticket names**: the pages and steps in its acceptance criteria, read
   with the Atlassian MCP `getJiraIssue`, cloudId `gathern.atlassian.net`.
 - **Always**: `/` and `/search`. For dynamic pages, take the real URLs from `ROUTES`
