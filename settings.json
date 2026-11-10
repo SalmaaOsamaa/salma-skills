@@ -2,5 +2,20 @@
   "attribution": {
     "commit": "",
     "pr": ""
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/no-code-comments.js\"",
+            "timeout": 10,
+            "statusMessage": "Checking for code comments"
+          }
+        ]
+      }
+    ]
   }
 }
