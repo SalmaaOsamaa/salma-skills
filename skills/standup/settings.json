@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(standup)",
+      "Bash(gh search prs:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh api:*)",
+      "Bash(date:*)",
+      "Read(~/.standup/**)",
+      "Edit(~/.standup/**)",
+      "mcp__atlassian__atlassianUserInfo",
+      "mcp__atlassian__searchJiraIssuesUsingJql",
+      "mcp__atlassian__getJiraIssue"
+    ]
+  }
+}
