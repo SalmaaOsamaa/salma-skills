@@ -9,6 +9,7 @@ My Claude Code setup — coding style and skills — so every machine works the 
 | `hooks/` | Scripts the hooks run — comments blocked, the ledger loaded, agent reports capped | `~/.claude/hooks/` |
 | `skills/<name>/SKILL.md` | One folder per skill | `~/.claude/skills/<name>/` |
 | `agents/<name>.md` | The role agents the skills spawn, one file each | `~/.claude/agents/` |
+| `install.ps1` | The installer — copies all of the above into `~/.claude` and merges the settings keys. Runs with nothing installed yet | — |
 | `for-projects/` | Drop-in files for a repo the team shares | A project repo, committed |
 | `.mcp.json` | GitHub MCP server, reads the token from `GITHUB_TOKEN` | Stays in this repo |
 
@@ -35,7 +36,7 @@ you want just that one.
 Outside the lifecycle: `/repro` → `/regress` for a bug that escaped, `/release` for
 staging to main, `/rebase-prs` for conflicted PRs, `/standup` for the morning,
 `/ledger` to see where a ticket stands, and `/figma-digester <KEY> 3` to ask whether
-what you built is what was drawn.
+what you built is what was drawn. `/sync` keeps the machine current.
 
 ## Where the work remembers things
 
@@ -77,21 +78,33 @@ of the way of every other agent.
 
 ## Setting up a new machine
 
-From Git Bash:
+Clone it and run the installer once. It needs nothing installed to work, which is
+the whole point of it:
 
-```bash
+```powershell
 gh repo clone SalmaaOsamaa/salma-skills ~/salma-skills
-cp ~/salma-skills/CLAUDE.md ~/.claude/CLAUDE.md
-mkdir -p ~/.claude/skills && cp -r ~/salma-skills/skills/*/ ~/.claude/skills/
-mkdir -p ~/.claude/agents && cp ~/salma-skills/agents/*.md ~/.claude/agents/
-mkdir -p ~/.claude/hooks && cp ~/salma-skills/hooks/*.js ~/.claude/hooks/
+powershell -NoProfile -ExecutionPolicy Bypass -File ~/salma-skills/install.ps1
 ```
 
-Then run `/sync-skills` in Claude Code once to merge `settings.json` into
-`~/.claude/settings.json`. Don't copy it over — that file also holds this
-machine's own model, theme and plugins.
+Use the path you actually cloned to — on my own machine that's
+`~/Desktop/salma-skills`.
 
-To update later, run `/sync-skills` again.
+That copies the skills, the agents and the hooks, puts `CLAUDE.md` in place, and
+merges this repo's `settings.json` keys one at a time, leaving the machine's own
+model, theme, plugins and hooks alone. It writes a `.bak-<timestamp>` before
+overwriting `CLAUDE.md` or `settings.json`, and it never deletes anything. Add
+`-DryRun` to see what it would do first.
+
+Then start a new session: hooks load at session start, and the new skills show up
+under `/` on the next one.
+
+**Everything lands in `~/.claude`, which is machine-wide.** There is nothing to run
+per repo and nothing to add to a project to use the skills or the agents in it.
+
+To update later, run `/sync` — it finds the repo, pulls, runs the same installer and
+clears out what a rename left behind. `/install-agents` (agents and hooks) and
+`/sync-skills` (skills and `CLAUDE.md`) are each a half of it, for when only one
+half moved.
 
 Do this on every machine I work on. Once it's done, the setup applies to every
 project on that machine — no per-project setup, and nothing to add to a repo
@@ -121,6 +134,6 @@ A skill that sweeps files gets an agent to do the sweeping: `agents/<role>.md` w
 return contract — the ceiling, `path:line` instead of contents, the dump path, and
 the `blocked` shape for anything it can't decide on its own.
 
-Only `CLAUDE.md`, `settings.json`, `skills/`, `agents/`, `hooks/`, `for-projects/` and `.mcp.json` belong here. Never commit anything else from
+Only `CLAUDE.md`, `settings.json`, `install.ps1`, `skills/`, `agents/`, `hooks/`, `for-projects/` and `.mcp.json` belong here. Never commit anything else from
 `~/.claude` — `.credentials.json` holds the login token, and `history.jsonl`
 and `projects/` hold session history.
