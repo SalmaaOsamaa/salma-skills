@@ -20,8 +20,11 @@ catch bugs don't depend on anyone remembering them.
 
 ```text
 /kickoff GG-822     branch-name → figma-digester → sharpen
-      ↓             ticket read, branch planted, Jira moved, design digested, map drawn
+      ↓             ticket read, branch planted, Jira moved, design digested,
+      ↓             match recipes banked, map drawn
    [build it]
+/figma-digester 3   the match loop — screenshot, judge, fix, round again
+      ↓             the screen matches the frame, or you get asked why not
 /prove              impact → i18n → write-tests → unit-tests → selfie
       ↓             blast radius, both languages, the specs, a cold read
 /done               branch-name → gate → commit-message → pr-description
@@ -33,10 +36,24 @@ catch bugs don't depend on anyone remembering them.
 doesn't pay for a four-stage run. Every skill in a chain still runs on its own when
 you want just that one.
 
+The match loop is level 3 of `figma-digester`, and `/kickoff` runs it itself when
+the branch already has the screen on it — so picking a ticket back up checks the
+design before anything else. On a fresh branch it banks the recipes instead and
+hands you the one command.
+
+Designs here are drawn in one direction and shipped in two. `/mirror` takes the
+direction that exists and makes the other explicit — it restates every frame with
+no left and no right in it, names what must never flip, and then proves the built
+pair differs exactly where the rules say and nowhere else. Its `rules.md` is the
+one place that says whether a chevron mirrors and a phone number doesn't, and
+`/i18n`, the match loop and `CLAUDE.md` all point at it rather than each keeping a
+shorter, slightly different version.
+
 Outside the lifecycle: `/repro` → `/regress` for a bug that escaped, `/release` for
 staging to main, `/rebase-prs` for conflicted PRs, `/standup` for the morning,
-`/ledger` to see where a ticket stands, and `/figma-digester <KEY> 3` to ask whether
-what you built is what was drawn. `/sync` keeps the machine current.
+`/ledger` to see where a ticket stands, and `/figma-digester <KEY> 3 --design <png>`
+to match a screen against a design screenshot when there's no Figma link.
+`/sync` keeps the machine current.
 
 ## Where the work remembers things
 
@@ -55,15 +72,24 @@ the rest in `.claude/ledger/<KEY>/<stage>.md`, which nobody reads until a questi
 comes up that only it answers.
 
 **The agents** — one `agents/<role>.md` per reading job. `impact-scout` traces one
-file, `copy-scout` finds the hard-coded strings, `design-scout` reads one
-design frame, `design-checker` re-reads a design cold and says where the digest is
-wrong, `spec-writer` writes one spec file, `suite-runner` runs
-a suite and says which of the test or the app is wrong, `cold-reviewer` reviews one
-dimension of a branch. Their tools are cut to the job — a scout can't edit — and
-each one returns a table of at most twenty lines with `path:line` references instead
-of the code. A full `/prove` is about a dozen of them. None of their reading reaches
-the session, which is the point: the report is the only leak, so the ceiling is in
-the agent definition.
+file, `copy-scout` finds the hard-coded strings, `design-scout` reads one design
+frame, `design-checker` re-reads a design cold and says where the digest is wrong,
+`screen-walker` puts the app into one drawn state and screenshots it,
+`screen-matcher` judges that screenshot against the frame with no sight of the code,
+`spec-writer` writes one spec file, `suite-runner` runs a suite and says which of
+the test or the app is wrong, `cold-reviewer` reviews one dimension of a branch.
+Their tools are cut to the job — a scout can't edit, and the matcher has nothing but
+`Read` — and each one returns a table of at most twenty lines with `path:line`
+references instead of the code. A full `/prove` is about a dozen of them. None of
+their reading reaches the session, which is the point: the report is the only leak,
+so the ceiling is in the agent definition.
+
+**The cold pair** — the two agents in the match loop exist to be ignorant of each
+other. The walker never sees the design, the matcher never sees the code or the
+round before it, and both are spawned fresh every round. An agent that watched
+itself fix the padding reports the padding fixed; one handed two pictures and
+nothing else reports what the pictures say. That is the whole reason the loop
+converges on the design rather than on our opinion of it.
 
 An agent can't ask you anything — it has no dialog and you only see its report. So
 it returns `blocked` with the default it took, the parent batches the whole run's

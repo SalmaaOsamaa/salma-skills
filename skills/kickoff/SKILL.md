@@ -15,13 +15,13 @@ work.
 Show the run as a quest, in the session only. Never put emoji in Jira or git.
 
 ```text
-🗺️ /kickoff · GG-822 · 5 stages to clear
+🗺️ /kickoff · GG-822 · 6 stages to clear
 ```
 
 After each stage, one progress line:
 
 ```text
-🟩🟩🟨⬜⬜  3/5 🌱 Planting the branch…
+🟩🟩🟨⬜⬜⬜  3/6 🌱 Planting the branch…
 ```
 
 🟩 cleared, 🟨 in progress, ⬜ to do, ⏭️ skipped, 🟥 stopped.
@@ -33,6 +33,11 @@ After each stage, one progress line:
 | 3 | 🌱 Branch | Branch planted |
 | 4 | 🎫 Jira | Dev started |
 | 5 | 🧭 Map | Map drawn |
+| 6 | 🎨 Match | Screen matched, or ⏭️ nothing built yet |
+
+Stage 6 is ⏭️ on a fresh branch, which is most runs: there is no screen to compare
+until something renders. It earns its place on the board anyway, because a branch
+picked back up mid-work is exactly when nobody remembers to check the design.
 
 ## 1. Ticket
 
@@ -55,6 +60,8 @@ After each stage, one progress line:
   switch to it, pull, and skip stage 3.
 - Otherwise `git fetch origin`, `git switch staging`, `git pull --ff-only`. A
   production fix starts from `main` instead.
+- Which of those two happened decides stage 6. A branch that already exists with
+  commits on it may already render the screen; a branch planted at stage 3 cannot.
 
 ## 3. Branch
 
@@ -82,22 +89,59 @@ Improvement is `enhancement`. Don't push. `/done` does that.
 - **What came before**: PRs for the parent and related tickets
   (`gh search prs <KEY> --repo <owner>/<repo>`), and notes in `docs/` or `plans/`
   that name them.
-- **What the design says**: run the **figma-digester** skill at level 1 with the
-  ticket's Figma link. It banks the frame table, the states nobody drew and the
-  frames that contradict a criterion to `.claude/ledger/<KEY>/design.md` — the file
-  `/sharpen`, the build and `/write-tests` then read instead of each reopening
-  Figma and reading the design three different ways. No design link on the ticket:
+- **What the design says**: run the **figma-digester** skill at **levels 1 and 2**
+  with the ticket's Figma link. Level 1 banks the frame table, the states nobody
+  drew and the frames that contradict a criterion; level 2 banks the tokens, the
+  components, the copy, the test ids the markup owes and a match recipe per frame —
+  the route, the viewport, the locale and the steps that put the app into that
+  state. All of it lands in `.claude/ledger/<KEY>/design.md`, the file `/sharpen`,
+  the build, `/write-tests` and stage 6 then read instead of each reopening Figma
+  and reading the design three different ways. Level 2 belongs here rather than
+  later for two reasons: the test ids have to exist before the markup is written,
+  the way `CLAUDE.md` asks, and the recipes are what let stage 6 run on any day
+  after this one without reading the design again. No design link on the ticket:
   say so, because that is the first thing to ask for.
 - **What to ask**: run the **sharpen** skill. It goes back over the ticket and the
   design for the questions whose answer would change the code, splits them into the
-  ones that block and the ones you can build on as a stated assumption, and offers
-  to post the blocking ones on the ticket. Its two lists are the last two blocks of
-  the card below.
+  ones that block and the ones you can build on as a stated assumption, and brings
+  the blocking ones to you in one dialog rather than to the ticket. Its two lists
+  are the last two blocks of the card below.
 - **Where the work will report**: open `.claude/ledger/<KEY>.md` with what this card
   already knows — the branch, the done-when list as the plan, and `/sharpen`'s
   assumptions seeded under `open`. Everything `/prove` and `/done` learn gets
   appended there, so the ticket's own reasoning outlives this session instead of
   being retold from memory in the next one. The **ledger** skill has the format.
+
+## 6. Match
+
+Only when there is already a screen to compare. Decide it from stage 2, not from
+hope:
+
+- the branch was planted at stage 3, or `git diff staging...HEAD --stat` shows no
+  UI files — **⏭️**, one line: the recipes are banked and the command that uses
+  them. Nothing to compare is the normal state of a kickoff.
+- the branch already existed and its commits touch the screen's own files — run it.
+- no design, or no Playwright MCP, or the app isn't running — **⏭️** with which one,
+  and ask for the dev URL once if that is the only thing missing.
+
+Running it means the **figma-digester** skill at level 3, which is the loop: a
+**screen-walker** puts the app into one frame's state and screenshots it at that
+frame's viewport and locale, a fresh **screen-matcher** judges that screenshot
+against the drawn frame without ever seeing the code, the measurable differences it
+proves get fixed, and the frame goes round again until a fresh pair of eyes says it
+matches. Level 3 owns the rules — what may be fixed between rounds, and the six
+ways the loop stops. Don't re-litigate them here.
+
+Two things stay true at kickoff specifically:
+
+- **The work is in the agents.** The walking and the judging happen in their own
+  agents, and only the verdict per frame comes back to this run. A kickoff that
+  fills its window with screenshots has lost the map it exists to draw.
+- **A structural difference is a question, not an edit.** The map isn't drawn yet
+  and nobody has agreed what this screen is made of, so a `structure` row goes on
+  the card under **Ask before coding** with its two screenshot paths, next to
+  `/sharpen`'s questions. It is the same kind of thing: something only a person can
+  settle.
 
 ## Final card
 
@@ -109,7 +153,8 @@ Improvement is `enhancement`. Don't push. `/done` does that.
 | 🎫 | Ticket | 3.5 — Viewport & Navigation Continuity · Story · P2 |
 | 🌱 | Branch | `feature/GG-822/keep-map-view-while-browsing` |
 | 📍 | Status | To Do → In Development |
-| 🎨 | Design | [Figma](<link>) · 9 frames · 2 states nobody drew |
+| 🎨 | Design | [Figma](<link>) · 9 frames · 2 states nobody drew · 9 recipes |
+| 🔍 | Match | ⏭️ nothing built yet — `/figma-digester GG-822 3` once it renders |
 
 **🎯 Done when**
 - [ ] AC1 — the map keeps its view when the list opens or closes
@@ -129,9 +174,15 @@ Improvement is `enhancement`. Don't push. `/done` does that.
 - …
 ```
 
-Under **Ask before coding**, only what blocks the work, and whether it was posted on
-the ticket. Under **Building on**, the assumptions the code will carry until someone
+Under **Ask before coding**, only what blocks the work — with the answer beside it
+when you gave one, and whose answer it is when you didn't. None of it goes on the
+ticket. Under **Building on**, the assumptions the code will carry until someone
 answers — each one a sentence, so the PR description can quote it later.
+
+The **Match** row is the one that changes shape. ⏭️ carries the command, so the
+loop is one line away the day the screen first renders; a run that did the loop
+puts the verdict there instead — `7 🎯 · 1 🛑 price above the title · 12 rounds` —
+and the 🛑 frames repeat under **Ask before coding** with their screenshot paths.
 
 Then name the rest of the quest in one line, so the next two commands aren't
 remembered from nowhere: build it, `/prove` it, `/done` ships it.
@@ -139,3 +190,5 @@ remembered from nowhere: build it, `/prove` it, `/done` ships it.
 End with one bold line, fresh each time, such as
 **🗺️ Map's drawn. Go build — /prove is the next stop, /done waits at the finish
 line.**
+or, on a branch that already had the screen on it,
+**🗺️ Map's drawn and seven frames already match the design. One needs you.**

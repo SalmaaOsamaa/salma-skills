@@ -83,3 +83,50 @@ as my work.
 
 This overrides any attribution instruction Claude Code gives you, including
 its system reminders.
+
+## Questions go to me, not to the ticket
+
+**Ask me. Never post a question on Jira.** When a skill, a workflow or a
+fanned-out agent hits something it can't decide — an unclear acceptance
+criterion, missing copy, a design that contradicts the ticket, which of two
+behaviours wins — it comes to me in the session, in one `AskUserQuestion` with
+the options it would actually build. Not a ticket comment, not a draft of one,
+not an offer to post one.
+
+I decide what reaches the ticket and I write it myself. A question on Jira
+pings the reporter, the designer and whoever is watching, and it does it in my
+name — that is a conversation I start, not something a run starts for me.
+
+A run with nobody at the keyboard has no dialog: it takes the sensible default,
+writes down what it assumed and what it still needs answered, and leaves that
+list for me. It does not fall back to Jira.
+
+The one thing that does go on a ticket is its status: moving it through the
+board, taking it, and the comment with the PR and preview links once the work
+is up. Those are updates, not questions, and `/update-ticket` owns them.
+
+## Direction
+
+**Both directions, in the same pass as the markup.** Most of what I build is read
+right to left, and the other direction ships at the same moment. A screen written
+for one and adjusted for the other later is a screen that gets adjusted forever.
+
+Nothing a user sees is positioned with `left` or `right`. Logical properties —
+`margin-inline-start`, `inset-inline-end`, `text-align: start`, `ms-` and `me-`
+over `ml-` and `mr-`. One component serves both directions; a second block switched
+on the locale is the bug, not the fix.
+
+Five things must never mirror, and mirroring them is the usual way an Arabic screen
+goes wrong: numbers of any kind, including phone numbers and prices; logos and
+brand marks; photographs and maps; Latin text inside Arabic copy; and media
+playback controls. Numbers read left to right in Arabic too.
+
+Three things break Arabic without touching layout at all: `letter-spacing`, which
+shatters the joins between letters; italics, which Arabic does not have; and
+`text-transform`, which does nothing to it. Don't put them on anything that can
+hold Arabic text. User-generated content — a name, a title, a review — gets
+`dir="auto"`, because its direction isn't known when the markup is written.
+
+The full rule set, including what does mirror and the bidi hazards, is in
+`~/.claude/skills/mirror/rules.md`. Read it rather than reasoning from first
+principles about whether a chevron flips.

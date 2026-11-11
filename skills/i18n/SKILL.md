@@ -81,6 +81,18 @@ Only in the changed code:
 - Numbers, prices and dates go through the intl formatters and the currency
   helpers, never through string joins.
 
+The five above are the mechanisms. The rules themselves — what mirrors, what must
+never mirror, what Arabic changes that isn't mirroring, and the bidi hazards — are
+in `~/.claude/skills/mirror/rules.md`. Read it when the change puts a number, a
+logo, a photo, a Latin brand name or a media control on screen, and when it adds
+`letter-spacing`, `uppercase` or italics to anything that will hold Arabic. Those
+are the five that reach QA as "the Arabic looks broken", and not one of them is a
+CSS property that flips.
+
+A design drawn in one direction only is the **mirror** skill's job, not this one's:
+it derives the other direction and checks the pair. This stage stays on the changed
+code.
+
 ## 5. Check and show
 
 - Run `yarn typecheck`, `yarn lint` and the locale tests in

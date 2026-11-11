@@ -1,6 +1,6 @@
 ---
 name: sharpen
-description: Find the holes in a ticket before any code is written — the questions whose answer would change what you build — split them into the ones that block and the ones you can assume, and post the blocking ones on Jira. Use when the user asks what's unclear or missing in a ticket, what to ask before coding, or to sharpen the acceptance criteria.
+description: Find the holes in a ticket before any code is written — the questions whose answer would change what you build — split them into the ones that block and the ones you can assume, and put the blocking ones to the user. Use when the user asks what's unclear or missing in a ticket, what to ask before coding, or to sharpen the acceptance criteria.
 argument-hint: "<ticket key> [Figma URL]"
 ---
 
@@ -10,10 +10,11 @@ Most of what comes back from QA as a bug was a question nobody asked.
 
 A ticket says what should happen when everything goes right. The code has to decide
 what happens the rest of the time, and whoever writes it decides by guessing. This
-skill finds those guesses while they are still cheap, and turns the ones that matter
-into questions on the ticket.
+skill finds those guesses while they are still cheap, and brings the ones that matter
+back to the user as questions.
 
-**This skill changes no code.** It ends with questions and stated assumptions.
+**This skill changes no code, and it never writes to Jira.** It reads the ticket and
+ends with questions in the session and stated assumptions.
 
 ## 1. The ticket
 
@@ -86,20 +87,23 @@ is a normal day — an unstated one is the bug.
 
 ## 5. Ask them
 
-One comment on the ticket, with the blocking questions only. Assumptions go to the
-user, not to Jira, unless the user asks to confirm one there.
+**The blocking questions go to the user, in the session. Never to Jira.** Don't
+comment on the ticket, don't offer to, and don't draft a comment for one — the user
+decides what reaches the ticket, and does it themselves.
 
-- Numbered, one line each, no preamble and no restating of the ticket. The reporter
-  has read it.
-- Each question answerable with a sentence: not "what about the empty state" but
+- One `AskUserQuestion` for the whole batch. It takes four questions per call, so
+  past four, rank by how much the answer changes: ask those four, take the obvious
+  answer on the rest and move them down to the assumed list.
+- Each question answerable in a sentence: not "what about the empty state" but
   "with no saved properties, does the tab show the empty frame or hide itself".
-- Address it to whoever can answer — the reporter, or the designer for a frame.
-  Plain name, no `@` mention unless the user asks for one.
-- **Show the user the exact text and ask once before posting.** Never post to Jira
-  without the go-ahead.
-- Post it with the Atlassian MCP `addOrEditJiraIssueComment`. No emoji and no
-  markdown flourish in Jira.
-- The user says no: keep the questions in the output and say they weren't posted.
+  Give the options you'd actually build, so the answer is a click.
+- No preamble and no restating of the ticket. The user has read it.
+- Name who owns the answer when it isn't the user's to give — the reporter, or the
+  designer for a frame — so they know who to go and ask.
+- An answered question is settled: it goes under `decided` in the ledger with the
+  date, so no later stage asks it again.
+- "I don't know yet" keeps it blocking. It stays in the output as a question with
+  its owner, for the user to carry to Jira or Slack as they see fit.
 
 ## 6. Hand it on
 
@@ -120,8 +124,8 @@ One line, then the two lists:
 
 **🛑 Blocking**
 
-| # | Question | Who answers |
-| --- | --- | --- |
+| # | Question | Who answers | Answer |
+| --- | --- | --- | --- |
 
 **🤔 Assumed**
 
@@ -132,8 +136,9 @@ Give the contradiction its own line with both sides — the criterion as worded 
 the frame that disagrees, with its node link — because that one is not a question,
 it is a decision somebody has to make.
 
-Then whether the comment was posted, and the ticket link.
+Then the ticket link, and the still-open questions as one short list the user can
+take to whoever owns them — their words, not a Jira comment.
 
 End with one bold line, fresh each time, such as
-**🔎 Three questions now beats three bugs in QA. Posted on GG-822.** or
+**🔎 Three questions now beats three bugs in QA. Two are yours to chase.** or
 **🔎 Nothing left open — that's a rare ticket. Go build it.**

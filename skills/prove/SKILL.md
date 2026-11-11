@@ -130,6 +130,15 @@ written twice, the second time by you.
 
 ## 3. Tests
 
+**First, one check that isn't a stage.** The ticket has a design, the change renders
+something, and the ledger's 🎨 block carries no 🎯 for the frames it touches: say so
+and offer the match loop — `/figma-digester <KEY> 3` — before a single spec is
+written. The reason is i18n's reason one stage earlier: that loop fixes spacing,
+variants, copy and RTL in the markup, and a spec pinned to the markup it had before
+gets written twice. It is an offer rather than a stage, because the screen matching
+the design is not what `/prove` is for; writing the specs against a screen that is
+about to change is squarely its problem.
+
 Route by what stage 0 found, and never enumerate the same scenarios twice.
 
 - **Anything a guest sees** — a route, a viewport, a rendered state: run the

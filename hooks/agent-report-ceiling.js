@@ -10,6 +10,8 @@ const ROLE_AGENTS = [
   'Design checker',
   'Spec writer',
   'Suite runner',
+  'Screen walker',
+  'Screen matcher',
 ];
 
 const LINE_CEILING = Number(process.env.CLAUDE_REPORT_CEILING) || 24;

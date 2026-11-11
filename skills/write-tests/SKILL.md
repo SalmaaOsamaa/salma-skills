@@ -137,7 +137,7 @@ What sends tickets back from QA in this app. Take every row the change touches:
 | # | Risk class | The scenario |
 | --- | --- | --- |
 | 1 | **Missing locale key** | Both locales render real copy — no raw `search.card.title` on screen |
-| 2 | **RTL layout** | Arabic: direction, alignment, chevrons, carousels, anything with a left or a right |
+| 2 | **RTL layout** | Arabic: direction, alignment, chevrons, carousels, anything with a left or a right — and its other half, the things that must **not** mirror: the logo, a photo, a phone number, a price's digits, a Latin name. `/mirror`'s `holds` list for the frame is that list, and each line on it is three lines of spec that outlive every refactor |
 | 3 | **First load vs client nav** | Hard-refresh the page, then reach the same page by clicking into it |
 | 4 | **Design states** | Every frame from stage 2 — empty, loading, error, disabled, longest content |
 | 5 | **Viewport** | 390×844 and 1440×900, wherever the design differs between them |

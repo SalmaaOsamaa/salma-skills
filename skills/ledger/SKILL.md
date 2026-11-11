@@ -138,9 +138,11 @@ taken goes under `open`. An answer that lives only in the window gets asked agai
 three stages later, which is the thing the user notices.
 
 **Nobody at the keyboard.** A scheduled or non-interactive run has no dialog at all.
-Take every `default`, record each one under `open`, and for the ones that genuinely
-block, post them on the ticket the way `/sharpen` does. The run finishes with a list
-of what it assumed instead of thirteen agents parked on a question.
+Take every `default` and record each one under `open`; the ones that genuinely block
+go under `open` too, marked `blocking`, and into the run's own output. They do not go
+on the ticket — no run posts a question to Jira, scheduled or not. The run finishes
+with a list of what it assumed and what it needs answered, for the user to read when
+they're back, instead of thirteen agents parked on a question.
 
 An agent that keeps returning `blocked` was scoped wrong: it was handed a decision
 instead of a task. Scouts read and report; the choices — the Arabic wording, which
