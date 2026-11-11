@@ -122,5 +122,9 @@ Under **Ask before coding**, only what blocks the work, and whether it was poste
 the ticket. Under **Building on**, the assumptions the code will carry until someone
 answers — each one a sentence, so the PR description can quote it later.
 
+Then name the rest of the quest in one line, so the next two commands aren't
+remembered from nowhere: build it, `/prove` it, `/done` ships it.
+
 End with one bold line, fresh each time, such as
-**🗺️ Map's drawn. Go build, /done is waiting at the finish line.**
+**🗺️ Map's drawn. Go build — /prove is the next stop, /done waits at the finish
+line.**

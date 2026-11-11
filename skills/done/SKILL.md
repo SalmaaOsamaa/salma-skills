@@ -76,6 +76,11 @@ leaves the machine.
 - The user says to push anyway: that's their call. Push, and say in the PR
   description's own words what is failing and why it went up.
 
+`/prove` hasn't run on this branch and the change touches shared code or a locale
+file: say so once, in one line, and offer it. Don't run it from here — it has its
+own quest and its own stops. The user says no: carry on, and the PR goes up
+untested by anything but the gate.
+
 ## 3. Commit and push
 
 - Uncommitted changes: check `git status` first and leave out anything that looks
