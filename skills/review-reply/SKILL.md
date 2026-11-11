@@ -1,13 +1,13 @@
 ---
 name: review-reply
-description: Write a one- or two-line reply to each PR review comment after it was fixed or declined, on GitHub or Azure DevOps. Says what changed, or why it stays, from the product side when that is the reason. Use when the user asks to reply to review comments or wants the answer to give a reviewer.
+description: Write a two-line reply to each PR review comment after it was fixed or declined, on GitHub or Azure DevOps. Says what changed, or why it stays, from the product side when that is the reason. Use when the user asks to reply to review comments or wants the answer to give a reviewer.
 argument-hint: "[PR number or URL, or the pasted review comment]"
 ---
 
 # Review reply
 
-Write the reply to each review comment the user handled, fixed or declined. One or
-two lines each.
+Write the reply to each review comment the user handled, fixed or declined. Two
+lines each — what was done, then why it matters.
 
 ## Find the comments
 
@@ -49,7 +49,9 @@ Keeping it as is — <what stays and the short reason>.
 <the reason behind it>
 ```
 
-- Two lines at most. Drop the second line when one line says it all.
+- Always two lines: the first says what was done, the second says why it matters.
+  Never one, never three. If the second line has nothing to add, it carries what the
+  change means for users or for the code — not a restatement of the first.
 - Give the product reason when there is one, the technical reason when that is the
   real one.
 - Leave out the SHA when the fix isn't pushed yet: `Fixed — ...`

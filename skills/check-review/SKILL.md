@@ -86,7 +86,8 @@ and the reply. Wait for the go-ahead and apply any changes the user asks for.
 
 ## Reply format
 
-The same as the review-reply skill, two lines at most:
+The same as the review-reply skill, always two lines — what was done, then why it
+matters:
 
 ```text
 Fixed in <sha> — <what changed, in plain words>.
