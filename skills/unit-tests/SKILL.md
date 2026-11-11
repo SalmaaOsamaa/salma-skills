@@ -99,7 +99,11 @@ Then the ones specific to this app:
 
 ## 5. Run them
 
-Run the whole unit suite with the repo's own command, not only the new files.
+Run the whole unit suite with the repo's own command, not only the new files. Past a
+few seconds of output, send a **suite-runner** with the command instead: it comes
+back with the count, or one line per failure saying whether the test or the code is
+the wrong one. A unit suite in this repo prints every file it touched, and the three
+failures are the only part worth your window.
 
 - Green: say how many tests, and how long the suite now takes.
 - Red on a new test: read it. The code really is wrong — that is the point of the

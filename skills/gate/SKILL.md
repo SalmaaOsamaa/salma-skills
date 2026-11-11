@@ -50,6 +50,12 @@ you, no `--max-warnings` raised, no `|| true`.
 A check takes longer than a couple of minutes: run it in the background and wait.
 Keep the full output of whatever fails.
 
+A green check is one line and a red one is the only part that matters, so send the
+noisy ones — the unit suite and the build — through a **suite-runner** with a dump
+path. It comes back with the count, or one line per failure saying whether the test
+or the code is wrong, with the full log on disk for stage 3. Types and lint you can
+run here: their output is already the finding.
+
 ## 3. Whose failure is it
 
 A branch can inherit a failure that was already on staging. Fixing that in this PR

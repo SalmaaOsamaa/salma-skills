@@ -30,6 +30,22 @@ Text a user sees that doesn't come from `t()`:
 Skip tests, stories, class names, URLs, keys, analytics event names, logs, and text
 that is the same in both languages, such as brand names.
 
+### Send the search out
+
+Both locale files are thousands of lines, and reading them here to find three
+strings puts all of it in the window for the rest of the session.
+
+Send one **copy-scout** instead. Its brief: the diff, the ledger path to read first,
+and its dump path. It comes back with the strings, where each one sits, the key it
+proposes, and — the finding worth the most — any key that already says the same
+thing in both languages, so you don't add a duplicate that drifts.
+
+It does not write the Arabic and it does not touch a locale file. That is stage 3,
+and it is yours, because the wording is the user's call and a string a scout
+invented is one a spec will pin forever.
+
+A diff with one or two visible strings doesn't need a scout. Read those two lines.
+
 ## 3. Add the keys
 
 How GathernApp does it:
@@ -82,7 +98,13 @@ Show one line, then the new keys, then the RTL fixes:
 | --- | --- | --- | --- |
 | `search.card.totalForNights` | Total for {nights} nights | الإجمالي لـ {nights} ليالٍ | `SearchCard.tsx:112` |
 
-Ask the user to check the Arabic wording, and change any line they want.
+Ask the user to check the Arabic wording, and change any line they want. Batch that
+with anything the scout returned as `blocked`, so it's one question and not two.
+
+Then append the 🌍 block to `.claude/ledger/<KEY>.md`: the keys, the RTL fixes and
+the dump path — and put the wording the user approved under `decided`, with the
+date. Stage 3 of `/prove` writes its locale assertions against that line, and it
+will be a different session by then. The **ledger** skill has the format.
 
 End with one bold line, fresh each time, such as
 **🌍 Ready in both languages. Switch to Arabic on the preview to see it.**

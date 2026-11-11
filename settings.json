@@ -16,6 +16,31 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/ledger-context.js\"",
+            "timeout": 10,
+            "statusMessage": "Reading the ledger"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/agent-report-ceiling.js\"",
+            "timeout": 10,
+            "statusMessage": "Checking the report ceiling"
+          }
+        ]
+      }
     ]
   }
 }

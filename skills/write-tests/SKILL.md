@@ -38,16 +38,20 @@ The ticket's Figma link — the Design field, a link in the description, or
 `$ARGUMENTS`. None, or the Figma MCP isn't connected: say so, work from the ticket
 and the code, and mark the scenarios a design would have settled as unverified.
 
-From `figma.com/design/<fileKey>/<name>?node-id=<nodeId>` take the file key and the
-node id, turning `-` into `:`. Then `create_session` with that file key before any
-other Figma call.
+The digest is usually already banked: `.claude/ledger/<KEY>/design.md`, written by
+the **figma-digester** skill at `/kickoff`. Read that, not Figma. Its frame table is
+this stage's state list, one frame to one state to one scenario, and its test ids
+are the selectors the specs pin.
 
-- `get_metadata` on the node: every frame the designer drew. Each frame is a state
-  someone has to test.
-- `get_screenshot`: what it should look like, and which viewport each frame is for.
-- `get_design_context` only when the exact copy, the component variant or the
-  spacing decides a scenario. Load the **figma-design-to-code** skill first — the
-  Figma MCP requires it.
+No digest, or one older than the design: run the **figma-digester** skill at level
+1. It opens the session, sends a design-scout per frame, and banks the frame table,
+the undesigned states and the contradictions. Ask it for level 2 only where the
+exact copy, the component variant or the spacing decides a scenario.
+
+Don't call `get_design_context` in this session. One node's payload is thousands of
+tokens of node tree, a scenario needs a dozen lines of it, and you are about to
+enumerate across five passes — which you'll be doing in whatever window the design
+left you.
 
 What the design gives that the ticket usually doesn't:
 
@@ -234,6 +238,24 @@ Whatever the config already carries, these four have to be in it:
 
 ## 5. Write the specs
 
+Spawn one **spec-writer** per spec file, in a single message. Each brief carries its
+one file, the scenarios from stage 3 that belong in it, the folder to copy the
+repo's conventions from, the ledger path, and the rules below — that list is the
+house style, and a writer that hasn't been given it will invent its own.
+
+Three things stay with you, because splitting them is how a fan-out goes wrong:
+
+- **The enumeration.** It's already done. A writer that adds scenarios of its own
+  breaks stage 3's count and tests the same thing twice.
+- **The markup.** A writer that needs a test id reports it and does not add it — and
+  does not reach for a text selector instead. You add the id, in the component,
+  where the rest of the app can see it.
+- **The run.** Stage 6, once, for every file at once.
+
+Under two spec files, write them here. Two briefs cost more than two files.
+
+Then the rules, for them and for you:
+
 - `test.describe` per acceptance criterion, one `test` per scenario from stage 3.
   The projects supply the locale and the viewport — a test body never mentions
   either unless that scenario is specifically about one.
@@ -271,7 +293,10 @@ await page.route('**/api/map/units*', route => route.abort('failed'))
 
 ## 6. Run them
 
-Run the new specs with the repo's own command. Report what happened, exactly.
+Send a **suite-runner** with the repo's own command and a dump path. Playwright
+prints hundreds of lines whether it passes or fails, and none of them belong in the
+window. It comes back with the count, or with one line per failure saying whether
+the test or the app is the wrong one. Then act on that, exactly, by the rules below.
 
 - **Per PR**: `--grep @critical` across all projects. **Nightly**: the full suite,
   `--shard=1/4` in CI so the wall clock stays reasonable. Say which of the two this
@@ -386,6 +411,11 @@ One line, then the table:
 🟢 passing, 🔴 failing, ✋ manual, ⬜ not covered. Then the spec paths and the note
 path. Give each 🔴 its criterion, its project, its trace, and whether it's the test
 or the app.
+
+Then append the 🧪 block to `.claude/ledger/<KEY>.md`: the counts, the note path,
+the agents spawned, anything still red, and the manual rows `/smoke` has to walk.
+The coverage note is for the team; the ledger block is what the next stage and the
+next session read. The **ledger** skill has the format.
 
 End with one bold line, fresh each time, such as
 **🧪 Fifty-two scenarios on the board. QA will have to work for it now.**

@@ -35,10 +35,13 @@ The Figma link from the Design field, the description, or `$ARGUMENTS`. None, or
 Figma MCP isn't connected: say so and work from the ticket — and say that every
 state question below is then unanswered rather than fine.
 
-`create_session` with the file key first, then `get_metadata` on the node for every
-frame, and `get_screenshot` for what they look like. Each frame is a state the code
-has to handle. A state with no frame and no criterion is a hole, and that is most of
-what this skill finds.
+Read the digest at `.claude/ledger/<KEY>/design.md` if it is there. No digest: run
+the **figma-digester** skill at level 1, which banks the frame table rather than
+leaving the design read in this window.
+
+Each frame is a state the code has to handle. A state with no frame and no criterion
+is a hole, and that is most of what this skill finds — the digest's own list of
+undesigned states and contradictions is the first half of stage 3, already done.
 
 ## 3. Find the holes
 

@@ -37,6 +37,10 @@ in `~/.claude/settings.json`. Every other key there belongs to this machine.
 Compare `hooks/` with `~/.claude/hooks/` the same way as a skill folder. The
 scripts there are what `settings.json`'s hooks run, so they travel together.
 
+Compare `agents/` with `~/.claude/agents/` the same way. Those are the role agents
+the skills spawn — `impact-scout`, `copy-scout`, `cold-reviewer` and the rest — so a
+skill that arrives without them will spawn an agent that doesn't exist.
+
 Skills the repo used to have:
 `git -C <repo> log --no-renames --diff-filter=D --name-only --format= -- skills/`.
 Any of those still installed, and no longer in the repo, are 🗑️ **stale**, like an
@@ -55,6 +59,10 @@ alone.
 - `hooks/` differs: copy the repo's scripts into `~/.claude/hooks/`, creating the
   folder if needed. Copy these before `settings.json`, so no hook points at a
   script that isn't there yet.
+- `agents/` differs: copy the repo's definitions into `~/.claude/agents/`, creating
+  the folder if needed. Copy these before the skills, so no skill lands before the
+  agents it spawns. An agent file the repo removed is stale the same way a skill is
+  — list it and remove it after the go-ahead.
 - New and updated skills: replace the whole folder so files removed in the repo go
   too: `rm -rf ~/.claude/skills/<name> && cp -r <repo>/skills/<name> ~/.claude/skills/`.
 - Stale skills: list them and remove them after the go-ahead.

@@ -35,12 +35,32 @@ Then climb: the importers of those importers, until every path ends at a page or
 layout. Keep the chain, not just the endpoint — `PriceTag → PropertyCard →
 SearchResults → /search` is what makes the list reviewable.
 
-For a file with many consumers, use a fresh Explore agent for the sweep and keep
-only its conclusion, the way **kickoff** does.
-
 Stop climbing at a page, a layout, a provider or a route file. Note anything that
 ends somewhere else — a worker, a script, a server route, a test helper — because
 those never show up in a browser check.
+
+### One scout per file
+
+Don't trace in this session. A sweep across a repo this size is twenty greps and a
+dozen partial reads per file, and every line of it lands in the window the user
+still has to work in afterwards.
+
+Spawn one **impact-scout** per changed file, all in a single message so they run at
+once. Each brief carries four things and nothing else:
+
+- the one file it traces;
+- the ledger path, `.claude/ledger/<KEY>.md`, to read first — not the ticket text
+  pasted in, not what this session already believes about the code;
+- its own dump path, `.claude/ledger/<KEY>/impact-<file>.md`;
+- the base to diff against.
+
+Then merge. The scouts can't see each other, so merging is yours: drop the route
+two scouts both found, keep the shorter chain when they disagree, and union their
+untraceable rows. Spot-check any 🔴 you'd act on by opening the `path:line` it
+names — a scout that misread a barrel will say so confidently.
+
+A one-file change needs one scout, not a fan-out. Under about three files, trace it
+here and skip the agents: five greps cost less than a brief.
 
 ## 3. Resolve to pages
 
@@ -94,11 +114,22 @@ One line, then the table:
 | `/property/[id]` | `PriceTag → BookingBox` | 🔴 | Price is the point of the page |
 | `/favourites` | `PropertyCard` | 🟡 | Signed in only |
 
-Then two hand-offs, so this list is used instead of admired:
+At most fifteen lines in the session. The chains the table doesn't have room for are
+already in the dumps, and nobody needs them until somebody asks.
 
+Then the hand-offs, so this list is used instead of admired:
+
+- **To the ledger**: append the 🎯 block to `.claude/ledger/<KEY>.md` — the 🔴
+  routes, the untraceable rows, the scout count and the dump paths. This is what
+  makes the next stage's "carry stage 1 forward" real instead of a hope that the
+  lines are still in the window. The **ledger** skill has the format.
 - **To `/smoke`**: the 🔴 routes, at most six, with the real URLs.
 - **To `/write-tests`**: the same routes as risk class 7, plus every row from stage
   4, which is what its locale and first-load classes are for.
+
+Anything a scout returned as `blocked` goes through the ledger's question protocol —
+batched into one ask, answered once, written under `decided` so no later stage asks
+it again. Report each 🔴 under the scout's stated default meanwhile, marked assumed.
 
 End with one bold line, fresh each time, such as
 **🎯 One component, eleven routes. Four of them are the ones a guest lands on.** or

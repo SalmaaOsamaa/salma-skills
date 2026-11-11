@@ -6,8 +6,9 @@ My Claude Code setup — coding style and skills — so every machine works the 
 | --- | --- | --- |
 | `CLAUDE.md` | Global working agreements (coding style, no Claude credit in commits and PRs) | `~/.claude/CLAUDE.md` |
 | `settings.json` | Shared settings — attribution off, and the hooks below | Merged into `~/.claude/settings.json` |
-| `hooks/` | Scripts the hooks run — `no-code-comments.js` blocks comments Claude adds | `~/.claude/hooks/` |
+| `hooks/` | Scripts the hooks run — comments blocked, the ledger loaded, agent reports capped | `~/.claude/hooks/` |
 | `skills/<name>/SKILL.md` | One folder per skill | `~/.claude/skills/<name>/` |
+| `agents/<name>.md` | The role agents the skills spawn, one file each | `~/.claude/agents/` |
 | `for-projects/` | Drop-in files for a repo the team shares | A project repo, committed |
 | `.mcp.json` | GitHub MCP server, reads the token from `GITHUB_TOKEN` | Stays in this repo |
 
@@ -17,8 +18,8 @@ Three commands cover a ticket. Each one fires a chain of skills, so the ones tha
 catch bugs don't depend on anyone remembering them.
 
 ```text
-/kickoff GG-822     branch-name → sharpen
-      ↓             ticket read, branch planted, Jira moved, map drawn
+/kickoff GG-822     branch-name → figma-digester → sharpen
+      ↓             ticket read, branch planted, Jira moved, design digested, map drawn
    [build it]
 /prove              impact → i18n → write-tests → unit-tests → selfie
       ↓             blast radius, both languages, the specs, a cold read
@@ -32,7 +33,47 @@ doesn't pay for a four-stage run. Every skill in a chain still runs on its own w
 you want just that one.
 
 Outside the lifecycle: `/repro` → `/regress` for a bug that escaped, `/release` for
-staging to main, `/rebase-prs` for conflicted PRs, `/standup` for the morning.
+staging to main, `/rebase-prs` for conflicted PRs, `/standup` for the morning,
+`/ledger` to see where a ticket stands, and `/figma-digester <KEY> 3` to ask whether
+what you built is what was drawn.
+
+## Where the work remembers things
+
+A `/prove` run reads diffs, two locale files, a Figma node and a test suite. Left in
+the session that's well over a hundred thousand tokens, of which maybe two thousand
+are worth keeping — the 🔴 routes, the Arabic that was approved, what is still
+assumed. Compaction can't tell those two apart, so it throws out both.
+
+Three pieces keep them apart.
+
+**The ledger** — `.claude/ledger/<KEY>.md` in the project repo, one file per ticket.
+The plan, a block per stage, what was decided, what is still open. `/kickoff` opens
+it, every stage appends to it, `/ledger` shows it, and `/done` reads it instead of
+re-deriving the smoke list. Each stage returns fifteen lines to the session and puts
+the rest in `.claude/ledger/<KEY>/<stage>.md`, which nobody reads until a question
+comes up that only it answers.
+
+**The agents** — one `agents/<role>.md` per reading job. `impact-scout` traces one
+file, `copy-scout` finds the hard-coded strings, `design-scout` reads one
+design frame, `design-checker` re-reads a design cold and says where the digest is
+wrong, `spec-writer` writes one spec file, `suite-runner` runs
+a suite and says which of the test or the app is wrong, `cold-reviewer` reviews one
+dimension of a branch. Their tools are cut to the job — a scout can't edit — and
+each one returns a table of at most twenty lines with `path:line` references instead
+of the code. A full `/prove` is about a dozen of them. None of their reading reaches
+the session, which is the point: the report is the only leak, so the ceiling is in
+the agent definition.
+
+An agent can't ask you anything — it has no dialog and you only see its report. So
+it returns `blocked` with the default it took, the parent batches the whole run's
+questions into as few asks as possible, and the answers go under `decided` so the
+same question doesn't come back three stages later.
+
+**The hooks** — `ledger-context.js` injects the plan, `decided` and `open` at
+session start, so a new window on a branch already knows what the ticket decided.
+`agent-report-ceiling.js` fails a role agent's report when it runs long and tells it
+to send conclusions instead; it identifies the role from the transcript and stays out
+of the way of every other agent.
 
 ## Setting up a new machine
 
@@ -42,6 +83,8 @@ From Git Bash:
 gh repo clone SalmaaOsamaa/salma-skills ~/salma-skills
 cp ~/salma-skills/CLAUDE.md ~/.claude/CLAUDE.md
 mkdir -p ~/.claude/skills && cp -r ~/salma-skills/skills/*/ ~/.claude/skills/
+mkdir -p ~/.claude/agents && cp ~/salma-skills/agents/*.md ~/.claude/agents/
+mkdir -p ~/.claude/hooks && cp ~/salma-skills/hooks/*.js ~/.claude/hooks/
 ```
 
 Then run `/sync-skills` in Claude Code once to merge `settings.json` into
@@ -73,6 +116,11 @@ clones it, commit the two files in [`for-projects/`](for-projects/) into it.
 1. Create `skills/<name>/SKILL.md` with `name` and `description` frontmatter.
 2. Commit and push.
 
-Only `CLAUDE.md`, `settings.json`, `skills/`, `hooks/`, `for-projects/` and `.mcp.json` belong here. Never commit anything else from
+A skill that sweeps files gets an agent to do the sweeping: `agents/<role>.md` with
+`name`, `description`, the `tools` the role actually needs and a `model`, then the
+return contract — the ceiling, `path:line` instead of contents, the dump path, and
+the `blocked` shape for anything it can't decide on its own.
+
+Only `CLAUDE.md`, `settings.json`, `skills/`, `agents/`, `hooks/`, `for-projects/` and `.mcp.json` belong here. Never commit anything else from
 `~/.claude` — `.credentials.json` holds the login token, and `history.jsonl`
 and `projects/` hold session history.

@@ -82,11 +82,22 @@ Improvement is `enhancement`. Don't push. `/done` does that.
 - **What came before**: PRs for the parent and related tickets
   (`gh search prs <KEY> --repo <owner>/<repo>`), and notes in `docs/` or `plans/`
   that name them.
+- **What the design says**: run the **figma-digester** skill at level 1 with the
+  ticket's Figma link. It banks the frame table, the states nobody drew and the
+  frames that contradict a criterion to `.claude/ledger/<KEY>/design.md` — the file
+  `/sharpen`, the build and `/write-tests` then read instead of each reopening
+  Figma and reading the design three different ways. No design link on the ticket:
+  say so, because that is the first thing to ask for.
 - **What to ask**: run the **sharpen** skill. It goes back over the ticket and the
   design for the questions whose answer would change the code, splits them into the
   ones that block and the ones you can build on as a stated assumption, and offers
   to post the blocking ones on the ticket. Its two lists are the last two blocks of
   the card below.
+- **Where the work will report**: open `.claude/ledger/<KEY>.md` with what this card
+  already knows — the branch, the done-when list as the plan, and `/sharpen`'s
+  assumptions seeded under `open`. Everything `/prove` and `/done` learn gets
+  appended there, so the ticket's own reasoning outlives this session instead of
+  being retold from memory in the next one. The **ledger** skill has the format.
 
 ## Final card
 
@@ -98,7 +109,7 @@ Improvement is `enhancement`. Don't push. `/done` does that.
 | 🎫 | Ticket | 3.5 — Viewport & Navigation Continuity · Story · P2 |
 | 🌱 | Branch | `feature/GG-822/keep-map-view-while-browsing` |
 | 📍 | Status | To Do → In Development |
-| 🎨 | Design | [Figma](<link>) |
+| 🎨 | Design | [Figma](<link>) · 9 frames · 2 states nobody drew |
 
 **🎯 Done when**
 - [ ] AC1 — the map keeps its view when the list opens or closes

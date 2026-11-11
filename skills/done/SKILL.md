@@ -76,8 +76,10 @@ leaves the machine.
 - The user says to push anyway: that's their call. Push, and say in the PR
   description's own words what is failing and why it went up.
 
-`/prove` hasn't run on this branch and the change touches shared code or a locale
-file: say so once, in one line, and offer it. Don't run it from here — it has its
+Whether `/prove` ran is in `.claude/ledger/<KEY>.md`, not in your memory of the
+session — its plan says which stages cleared and which skipped themselves, and this
+is often a different session or a different day. No ledger and no 🧪 block, and the
+change touches shared code or a locale file: say so once, in one line, and offer it. Don't run it from here — it has its
 own quest and its own stops. The user says no: carry on, and the PR goes up
 untested by anything but the gate.
 
@@ -145,8 +147,10 @@ echo "$state"
 Once the preview is live, ask once:
 `🟩🟩🟩🟩🟩🟩🟩⬜  7/8 💨 Smoke test the preview before Jira? (yes / no)`
 
-- **Yes**: run the **smoke** skill on it. If it finds a 🔴, show it and ask whether
-  to still update the ticket.
+- **Yes**: run the **smoke** skill on it, over the routes the ledger's 🎯 block
+  named and the manual rows its 🧪 block left — that list was built by `/prove` and
+  re-deriving it here means tracing the whole change again. If it finds a 🔴, show
+  it and ask whether to still update the ticket.
 - **No**: carry on.
 
 Then add the preview line to the PR's checklist, as the **pr-description** skill

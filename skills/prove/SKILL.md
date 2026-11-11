@@ -51,6 +51,31 @@ Badges, when earned:
 - 🤳 **Flawless**: selfie came back with nothing.
 - 🏜️ **Right-sized**: a stage skipped itself, with a reason.
 
+## How the run holds together
+
+Four stages reading diffs, locale files, a Figma node and a test suite will fill a
+window before the specs are written — and then compaction throws out the 🔴 list
+along with the trace it can't tell apart. So the run is built the other way around.
+
+**The stages read the ledger, not the scrollback.** Each one appends its block to
+`.claude/ledger/<KEY>.md` and returns at most fifteen lines here. "Carry stage 1
+forward" means stage 3 reads stage 1's block, which is still there after a compact,
+a `/clear` or a night's sleep. The **ledger** skill has the format and the rules.
+
+**The reading happens in agents.** A stage that sweeps — impact's traces, the locale
+files, the design node, the suite — sends scouts and keeps their conclusions. A full
+run is roughly a dozen agents and a few thousand lines of dump that never touch this
+window. The skills name their own agents; don't second-guess them, and don't paste
+context into a brief that a ledger path would carry.
+
+**The questions come back to you.** An agent can't reach the user. It returns
+`blocked` with the default it took, you batch the whole run's questions into as few
+asks as possible, and every answer goes under `decided` so the next stage doesn't
+ask it again. Four scouts asking the same thing is one question.
+
+Say the agent count on the board as a stage runs, so a quiet two minutes reads as
+work rather than a hang: `🟩🟩🟨⬜ 3/4 🧪 4 writers on 4 spec files…`.
+
 ## 0. Size the run
 
 Read the change before running anything — `git diff origin/staging...HEAD --stat`
@@ -73,6 +98,10 @@ spec written against a guess passes against the wrong behaviour.
 
 Say the sized run before stage 1, so the board matches what will really happen:
 `🛡️ /prove · GG-822 · 3 stages · ⏭️ impact — contained to /booking`.
+
+Then write it down. Open `.claude/ledger/<KEY>.md` if `/kickoff` hasn't, and write
+the sized run as the plan — the stages that will run, the ones that won't and why.
+That file is where this run reports; the session is only where you watch it.
 
 ## 1. Impact
 
@@ -148,6 +177,7 @@ suite is now stale: run it once more and say whether it still passes.
 🏅 🔬 Cheapskate · 🧪 Thorough
 
 Covered: `docs/test-cases/GG-822-keep-map-view-while-browsing.md`
+Ledger: `.claude/ledger/GG-822.md` · 13 agents · 2 open
 To `/done`: smoke `/search`, `/property/[id]`, `/map`
 ```
 
