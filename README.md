@@ -11,6 +11,29 @@ My Claude Code setup — coding style and skills — so every machine works the 
 | `for-projects/` | Drop-in files for a repo the team shares | A project repo, committed |
 | `.mcp.json` | GitHub MCP server, reads the token from `GITHUB_TOKEN` | Stays in this repo |
 
+## The ticket lifecycle
+
+Three commands cover a ticket. Each one fires a chain of skills, so the ones that
+catch bugs don't depend on anyone remembering them.
+
+```text
+/kickoff GG-822     branch-name → sharpen
+      ↓             ticket read, branch planted, Jira moved, map drawn
+   [build it]
+/prove              impact → i18n → write-tests → unit-tests → selfie
+      ↓             blast radius, both languages, the specs, a cold read
+/done               branch-name → gate → commit-message → pr-description
+                    → check-review → smoke → update-ticket
+                    checks green, PR up, Gemini answered, preview walked, Jira told
+```
+
+`/prove` sizes itself from the diff and skips what doesn't apply, so a copy change
+doesn't pay for a four-stage run. Every skill in a chain still runs on its own when
+you want just that one.
+
+Outside the lifecycle: `/repro` → `/regress` for a bug that escaped, `/release` for
+staging to main, `/rebase-prs` for conflicted PRs, `/standup` for the morning.
+
 ## Setting up a new machine
 
 From Git Bash:
