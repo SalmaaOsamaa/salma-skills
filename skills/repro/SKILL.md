@@ -59,6 +59,13 @@ stopping at a plausible suspect.
 `git log -S '<the value or function>'` often names the commit or PR that introduced
 it. Say which when it does.
 
+Past one or two lines of history, send a **git-archaeologist** with the question
+instead of reading the log here. It works from the lines rather than the file,
+follows the commit to the PR conversation and the ticket, and labels every
+conclusion documented, inferred or unknown — so a guess never reaches the write-up
+as a cause. Two of its answers change a bug report completely: this was fixed once
+and reverted, and this guard was a hotfix for a ticket nobody has read.
+
 Read the files. Change nothing.
 
 ## 5. Write it up

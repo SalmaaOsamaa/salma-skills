@@ -88,7 +88,13 @@ Improvement is `enhancement`. Don't push. `/done` does that.
   its conclusion.
 - **What came before**: PRs for the parent and related tickets
   (`gh search prs <KEY> --repo <owner>/<repo>`), and notes in `docs/` or `plans/`
-  that name them.
+  that name them. Where the ticket asks you to change something that already exists
+  and looks odd, send a **git-archaeologist** with the question rather than reading
+  the history yourself. It comes back with the commit, the PR and the ticket behind
+  each line, every conclusion labelled documented, inferred or unknown — and, when
+  there is one, the thing this repo is best at hiding: the attempt that was already
+  made and reverted. "This was tried in March and reverted in April" belongs on the
+  card before anybody writes the same code again.
 - **What the design says**: run the **figma-digester** skill at **levels 1 and 2**
   with the ticket's Figma link. Level 1 banks the frame table, the states nobody
   drew and the frames that contradict a criterion; level 2 banks the tokens, the
@@ -106,6 +112,15 @@ Improvement is `enhancement`. Don't push. `/done` does that.
   ones that block and the ones you can build on as a stated assumption, and brings
   the blocking ones to you in one dialog rather than to the ticket. Its two lists
   are the last two blocks of the card below.
+- **How it gets built**: run the **shape** skill. A map says where the work lives;
+  it does not say how the work is done, and that half is where the bugs get decided
+  — where each piece of state lives, what the second click does, which component
+  owns the error. A staff-engineer agent reads the digest and the repo's nearest
+  existing screen of the same kind, lands those decisions with the alternative each
+  one rules out, pulls the best-practice headlines for this kind of feature, and
+  cuts the work into six to ten tasks in an order that keeps nobody blocked. It
+  banks the long form in `.claude/ledger/<KEY>/shape.md` and gives this card its
+  build order. Skip it only on a ticket with no build in it.
 - **Where the work will report**: open `.claude/ledger/<KEY>.md` with what this card
   already knows — the branch, the done-when list as the plan, and `/sharpen`'s
   assumptions seeded under `open`. Everything `/prove` and `/done` learn gets
@@ -155,6 +170,7 @@ Two things stay true at kickoff specifically:
 | 📍 | Status | To Do → In Development |
 | 🎨 | Design | [Figma](<link>) · 9 frames · 2 states nobody drew · 9 recipes |
 | 🔍 | Match | ⏭️ nothing built yet — `/figma-digester GG-822 3` once it renders |
+| 🧱 | Plan | a list · a move · 7 tasks · 1 → 2 → (3,4,5) → 6 → 7 |
 
 **🎯 Done when**
 - [ ] AC1 — the map keeps its view when the list opens or closes

@@ -13,6 +13,20 @@ const ROLE_AGENTS = [
   'Screen walker',
   'Screen matcher',
   'Abuse walker',
+  'Staff engineer',
+  'Contract scout',
+  'Cache scout',
+  'Analytics scout',
+  'A11y walker',
+  'Perf scout',
+  'Arabic copy',
+  'SEO scout',
+  'JS hardener',
+  'Security scout',
+  'Flaky test hunter',
+  'Dep auditor',
+  'Git archaeologist',
+  'Doc syncer',
 ];
 
 const LINE_CEILING = Number(process.env.CLAUDE_REPORT_CEILING) || 24;

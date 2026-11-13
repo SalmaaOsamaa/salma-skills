@@ -66,6 +66,19 @@ How GathernApp does it:
 - Write natural Arabic for the Saudi market, in the tone of the strings around it,
   not a word-for-word translation.
 
+Then have it read by somebody whose only job is the Arabic. Send one
+**arabic-copy** agent with the new keys and the path to the locale file: it builds
+the app's own glossary out of the strings already there, and judges the new ones
+against it — the term the file has used for two years beating the more elegant
+synonym, the register of the buttons around it, the plural forms a count can
+actually reach, the Arabic comma, and a placeholder that lands in the wrong place
+once the sentence is Arabic. It proposes and edits nothing; you apply what survives
+and the user sees the rest at stage 5.
+
+It also catches the one that is not a wording problem at all: a sentence built by
+joining two keys can never be translated correctly, and it comes back as a code
+finding rather than a better string.
+
 ## 4. Check right-to-left
 
 Only in the changed code:

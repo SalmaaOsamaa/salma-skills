@@ -413,6 +413,11 @@ the test or the app is the wrong one. Then act on that, exactly, by the rules be
   suite by an order of magnitude. `@critical` on the spine, the cold deep link and
   the 401 mid-flow; the other twenty-seven run nightly, sharded. Say what the two
   numbers are. Stage 7 is what makes both of them actually happen without you.
+- **A spec that fails sometimes is neither green nor red**, and it is the most
+  expensive thing you can leave behind: by next month everybody re-runs the suite on
+  red out of habit. Don't re-run it until it passes. Send a **flaky-test-hunter**
+  with the spec and the error — it measures the rate, names the class and fixes the
+  cause, and it is banned from retrying, skipping or loosening anything.
 - Green: how many scenarios, on which projects.
 - Red: open the trace before touching anything. A wrong selector or a bad wait is
   the test's fault — fix it. The app doing what a criterion forbids is a bug — leave

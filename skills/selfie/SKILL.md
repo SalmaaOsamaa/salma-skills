@@ -37,11 +37,26 @@ cold reviewer doesn't, because `decided` and `open` are this session's reasoning
 reading them is what makes the read warm. The ticket is the standard it reviews
 against, and the ticket is enough.
 
+**One more agent goes out in the same message, and it is not a cold reviewer.**
+Send a **security-scout** over the same diff. It reads for the front-end leak
+classes nobody catches by reading for bugs — a token in storage, a booking
+reference in a query string that reaches analytics and the logs, HTML from an API
+rendered raw, a redirect target taken from a parameter, a check that only exists on
+the client — and it returns each one as the attack: who sends what, and gains what.
+It exploits nothing and fixes nothing.
+
+Its findings go on the card as their own block, not mixed into the four dimensions,
+and a 🔴 from it outranks everything else there. A security finding that scrolls
+past under four headings is a security finding nobody read.
+
 ## 3. Check and show
 
 Merge the four reports, then earn your keep as the parent:
 
 - **Dedupe.** The same missing test id shows up under ux and patterns. Keep one.
+- **The security findings keep their own block**, above the table and in the same
+  order the scout returned them, with the attack sentence intact. Rewriting one as a
+  one-line finding loses the thing that makes somebody act on it.
 - **Check every finding against the code yourself** and drop the ones that don't
   hold. A reviewer that misread a caller is confidently wrong, and showing the user
   a finding you haven't opened is how the next selfie stops being read.
@@ -61,6 +76,14 @@ Show one line, then one table:
 | 1 | 🔴 | `unitCardTotals.ts:48` | `nights=0` in the URL shows a 0 SAR total | Fix now |
 
 🔴 high, 🟠 medium, 🟡 low. Then ask: fix all, pick by number, or none.
+
+The security block sits above that table, or says `no findings` with what was read:
+
+```text
+🔒 1 🔴 · 1 🟠
+🔴 utils/auth.ts:19 — any XSS on the origin reads the token from localStorage and keeps the session
+🟠 ReviewCard.tsx:33 — a review body from the API is rendered as raw HTML
+```
 
 ## 4. Touch up
 

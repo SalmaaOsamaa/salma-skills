@@ -39,6 +39,17 @@ tone. They win over the default shape below. The folder is empty or the repo has
 - **What the user tells you**: the approaches tried and dropped are usually only in
   their head or in the session. Ask what was ruled out if the diff doesn't show it.
 
+Then find what the change made untrue, before writing anything new. Send one
+**doc-syncer** with the diff: it searches the docs for the names this change
+renamed, moved, removed or re-defaulted, fixes the mechanical drift itself — a
+script that no longer exists, a moved path, a changed default, an import in an
+example — and reports what needs a person, such as a paragraph whose reasoning this
+change inverts or a screenshot of a screen that no longer looks like that. It writes
+no new documentation, which is this skill's job, and it adds no comments to code.
+
+A new doc beside three that now lie is a folder nobody trusts, and the lying lines
+are findable in a way prose rot is not.
+
 ## 4. Default shape
 
 Only when the folder has nothing to copy.

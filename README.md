@@ -19,13 +19,13 @@ Three commands cover a ticket. Each one fires a chain of skills, so the ones tha
 catch bugs don't depend on anyone remembering them.
 
 ```text
-/kickoff GG-822     branch-name → figma-digester → sharpen
+/kickoff GG-822     branch-name → figma-digester → sharpen → shape
       ↓             ticket read, branch planted, Jira moved, design digested,
-      ↓             match recipes banked, map drawn
+      ↓             match recipes banked, map drawn, work cut into tasks
    [build it]
 /figma-digester 3   the match loop — screenshot, judge, fix, round again
       ↓             the screen matches the frame, or you get asked why not
-/prove              impact → i18n → write-tests → unit-tests → hammer → selfie
+/prove              impact → i18n → write-tests → unit-tests → hammer → fit → selfie
       ↓             blast radius, both languages, the specs, the abuse,
       ↓             a cold read
 /done               branch-name → gate → commit-message → pr-description
@@ -41,6 +41,20 @@ The match loop is level 3 of `figma-digester`, and `/kickoff` runs it itself whe
 the branch already has the screen on it — so picking a ticket back up checks the
 design before anything else. On a fresh branch it banks the recipes instead and
 hands you the one command.
+
+Before any of that, `/shape` decides how the feature gets built, because most of a
+feature's bugs are settled before it is written — in where the state lives, in what
+the second click does, in which component owns the error. It names what kind of
+feature this is (a list, a form, a write that costs, a flow, a layer, a map, an
+upload, a gate, a live thing, a move) and the kind decides the rest: a
+**staff-engineer** agent lands nine decisions, each with the alternative it rules
+out, pulls the headlines that apply to that kind out of `practices.md`, and cuts the
+work into six to ten tasks in the order that keeps nobody blocked. Every headline
+carries the bug it prevents and the place it will be proved — a scenario, a flow, an
+abuse family or a review row — so a sentence nobody can check comes off the list.
+The decisions are the half worth keeping: four weeks on, a reviewer asking why the
+viewport moved into the URL gets the sentence and the alternative, instead of
+somebody's memory.
 
 A feature carries three floors, and `/write-tests` reports all three because they
 are three different kinds of work. **30 scenarios** prove each control does what the
@@ -107,13 +121,26 @@ re-deriving the smoke list. Each stage returns fifteen lines to the session and 
 the rest in `.claude/ledger/<KEY>/<stage>.md`, which nobody reads until a question
 comes up that only it answers.
 
-**The agents** — one `agents/<role>.md` per reading job. `impact-scout` traces one
-file, `copy-scout` finds the hard-coded strings, `design-scout` reads one design
+**The agents** — one `agents/<role>.md` per job that wants a fresh head.
+`staff-engineer` turns a ticket into the decisions, the headlines and the build
+order, `impact-scout` traces one file, `copy-scout` finds the hard-coded strings, `design-scout` reads one design
 frame, `design-checker` re-reads a design cold and says where the digest is wrong,
 `screen-walker` puts the app into one drawn state and screenshots it,
 `screen-matcher` judges that screenshot against the frame with no sight of the code,
 `abuse-walker` runs one family of abuse cases against a live feature and says which
-oracles broke,
+oracles broke, `contract-scout` checks what the API really returns against what the
+types and the plan assume, `cache-scout` crosses every write against every query
+that reads it, `analytics-scout` crosses the events a feature owes against the code
+and the Amplitude taxonomy, `a11y-walker` runs axe and then the keyboard,
+`perf-scout` reports the bundle and the measured cost, `seo-scout` reads the public
+routes, `arabic-copy` judges new Arabic against the Arabic already in the file,
+`security-scout` reads for the leak classes and writes each one as the attack,
+`flaky-test-hunter` names a flake's class and fixes the cause rather than retrying
+it, `dep-auditor` returns adopt, pin or reject on a new dependency,
+`git-archaeologist` says why the code is the way it is and labels every conclusion
+documented, inferred or unknown, `doc-syncer` finds the lines where the docs now lie,
+`js-hardener` is the one that edits most — it finds the fifteen ways the code throws
+and fixes them at the boundary rather than putting `?.` on every dot —
 `spec-writer` writes one spec file, `suite-runner` runs a suite and says which of
 the test or the app is wrong, `cold-reviewer` reviews one dimension of a branch.
 Their tools are cut to the job — a scout can't edit, and the matcher has nothing but

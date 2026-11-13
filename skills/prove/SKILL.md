@@ -1,6 +1,6 @@
 ---
 name: prove
-description: Prove the work between building it and shipping it — map the blast radius, move the hard-coded text into both languages, test it at the cheapest level that proves it, beat on it until something gives, then read it cold in a fresh agent. The middle of the quest /kickoff opens and /done finishes. Built on the impact, i18n, write-tests, unit-tests, hammer and selfie skills.
+description: Prove the work between building it and shipping it — map the blast radius, move the hard-coded text into both languages, test it at the cheapest level that proves it, beat on it until something gives, check what no test sees — a keyboard, a slow phone, a crawler, a stale cache — then read it cold in a fresh agent. The middle of the quest /kickoff opens and /done finishes. Built on the impact, i18n, write-tests, unit-tests, hammer and selfie skills.
 disable-model-invocation: true
 argument-hint: "[ticket key] [one stage, like impact]"
 ---
@@ -25,13 +25,13 @@ a commit, a PR or Jira.
 Start with one line:
 
 ```text
-🛡️ /prove · GG-822 · 5 stages to clear
+🛡️ /prove · GG-822 · 6 stages to clear
 ```
 
 After each stage, and when one waits on the user, one progress line:
 
 ```text
-🟩🟩🟨⬜⬜  3/5 🧪 Writing the specs…
+🟩🟩🟨⬜⬜⬜  3/6 🧪 Writing the specs…
 ```
 
 🟩 cleared, 🟨 in progress, ⬜ to do, ⏭️ skipped, 🟥 stopped.
@@ -42,7 +42,8 @@ After each stage, and when one waits on the user, one progress line:
 | 2 | 🌍 Copy | Both languages |
 | 3 | 🧪 Tests | Scenarios proved |
 | 4 | 🔨 Hammer | Nothing gave |
-| 5 | 🤳 Selfie | Read cold |
+| 5 | 🩺 Fit | Sound at the edges |
+| 6 | 🤳 Selfie | Read cold |
 
 Badges, when earned:
 
@@ -52,12 +53,14 @@ Badges, when earned:
 - 🧪 **Thorough**: past 30 scenarios executed.
 - 🔨 **Unbreakable**: the whole abuse floor held, first run.
 - 🐛 **Exterminator**: hammer found a bug a user could hit, and it is fixed.
+- 🩺 **Sound**: fit found nothing a keyboard, a slow phone, a crawler or a stale
+  cache could trip over.
 - 🤳 **Flawless**: selfie came back with nothing.
 - 🏜️ **Right-sized**: a stage skipped itself, with a reason.
 
 ## How the run holds together
 
-Five stages reading diffs, locale files, a Figma node, a test suite and a live
+Six stages reading diffs, locale files, a Figma node, a test suite and a live
 browser will fill a window before the specs are written — and then compaction throws out the 🔴 list
 along with the trace it can't tell apart. So the run is built the other way around.
 
@@ -78,23 +81,23 @@ asks as possible, and every answer goes under `decided` so the next stage doesn'
 ask it again. Four scouts asking the same thing is one question.
 
 Say the agent count on the board as a stage runs, so a quiet two minutes reads as
-work rather than a hang: `🟩🟩🟨⬜⬜ 3/5 🧪 4 writers on 4 spec files…`.
+work rather than a hang: `🟩🟩🟨⬜⬜⬜ 3/6 🧪 4 writers on 4 spec files…`.
 
 ## 0. Size the run
 
 Read the change before running anything — `git diff origin/staging...HEAD --stat`
 plus `git status --porcelain` — and decide which stages apply. A stage that doesn't
 is ⏭️ with one line saying why, not a stage run for the look of it. This is the
-judgement the skill is for: five stages on a copy change teaches you to stop
+judgement the skill is for: six stages on a copy change teaches you to stop
 running it.
 
 | What changed | What runs |
 | --- | --- |
-| A shared component, a hook, a provider, a layout, a locale file | all five |
+| A shared component, a hook, a provider, a layout, a locale file | all six |
 | One page, imported nowhere else | ⏭️ impact, then the rest |
-| Pure logic — a util, a mapper, a reducer, no markup | ⏭️ impact, ⏭️ copy, ⏭️ hammer, unit only at stage 3 |
-| Copy or a locale key alone | ⏭️ impact, ⏭️ hammer, the locale test at stage 3, then selfie |
-| Anything with a control that writes to the server | all five, and stage 4 in full |
+| Pure logic — a util, a mapper, a reducer, no markup | ⏭️ impact, ⏭️ copy, ⏭️ hammer, ⏭️ fit, unit only at stage 3 |
+| Copy or a locale key alone | ⏭️ impact, ⏭️ hammer, ⏭️ fit, the locale test at stage 3, then selfie |
+| Anything with a control that writes to the server | all six, stage 4 in full, and cache-scout is not optional |
 | Config, types, a build file, someone else's test | say the build is the whole check, and stop |
 
 A single stage name in `$ARGUMENTS` runs that one and nothing else. The ticket key
@@ -210,12 +213,48 @@ Its findings split the same way a failing criterion does:
 pass 5 already ran inside stage 3 — the floor is never skipped, the full run is
 earned.
 
-## 5. Selfie
+## 5. Fit
+
+Four things are true of code that works and wrong anyway: a keyboard cannot drive
+it, it costs a quarter of a megabyte, nobody can find the page, and it shows data
+that was true a minute ago. None of them fails a test, and all four reach users.
+
+Four agents, in parallel, every one read-only, each back in twenty lines or fewer:
+
+- **a11y-walker** — axe on the live screen, serious and critical only, then the half
+  axe cannot do: tab order, focus visible at every stop, Escape, focus returned, and
+  every control's accessible name. Needs the Playwright MCP and a URL.
+- **perf-scout** — the bundle the change adds, measured from the repo's own build and
+  compared against staging, plus the counted findings a read can prove: a layout that
+  became a client component, a library imported whole, an image with no dimensions.
+  It reports no number it did not measure.
+- **seo-scout** — the public routes only: a `noindex` about to ship, a title that
+  isn't per item, a relative canonical, missing `hreflang` for the other locale, a
+  blank share card.
+- **cache-scout** — every write in the diff against every query that reads what it
+  changed, and the ones nothing invalidates. This is the stage's most valuable agent
+  on anything that mutates, because a missing invalidation passes every test that
+  reloads the page and fails for every user who doesn't.
+
+Then, and only if a 🔴 is a crash rather than a judgement, the **js-hardener** — the
+one agent in this stage that edits. It fixes at the boundary rather than putting `?.`
+on every dot, says every behaviour change out loud, and runs types, lint and the
+touched tests before it reports. A 🔴 that is a product decision does not go to it;
+it goes to you.
+
+⏭️ per agent, not per stage, and each one says why: no public route means ⏭️ seo, no
+mutation in the diff means ⏭️ cache, no preview URL and no build in reasonable time
+means perf reports its counted half and says the delta is unmeasured.
+
+Everything found here is a finding, not a fix. Fixing is the next stage's question
+or yours — except the crashes, which is what the hardener is for.
+
+## 6. Selfie
 
 Run the **selfie** skill last, so the fresh agent reads the specs as part of the
 change rather than as the thing the change is measured by.
 
-It asks which findings to fix. Anything fixed here landed after stages 3 and 4 ran,
+It asks which findings to fix. Anything fixed here landed after stages 3 to 5 ran,
 so the suite is now stale: run it once more and say whether it still passes.
 
 ## Final card
@@ -223,7 +262,7 @@ so the suite is now stale: run it once more and say whether it still passes.
 ```markdown
 ### 🛡️ Proved · GG-822
 
-🟩🟩🟩🟩🟩
+🟩🟩🟩🟩🟩🟩
 
 | | Stage | Result |
 | --- | --- | --- |
@@ -231,6 +270,7 @@ so the suite is now stale: run it once more and say whether it still passes.
 | 🌍 | Copy | 3 strings moved · 1 RTL fix |
 | 🧪 | Tests | 17 scenarios · 31 flows · 5 journeys · 52 executed · 6 manual |
 | 🔨 | Hammer | 38 cases · 34 held · 3 🐛 · 1 ✋ |
+| 🩺 | Fit | a11y 2 🔴 · perf +186 kB · seo 1 🔴 · cache 1 🔴 · 9 crashes hardened |
 | 🤳 | Selfie | 3 found · 2 fixed · 1 declined |
 
 🏅 🔬 Cheapskate · 🧪 Thorough · 🐛 Exterminator

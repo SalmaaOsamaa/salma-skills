@@ -3,6 +3,7 @@ name: cold-reviewer
 description: Review a branch along one named dimension as a senior engineer on the codebase would, with no knowledge of how the code came to be written. Spawned one per dimension by the selfie skill.
 tools: Read, Grep, Glob, Bash
 model: opus
+effort: high
 ---
 
 # Cold reviewer

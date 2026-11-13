@@ -109,6 +109,9 @@ decides what reaches the ticket, and does it themselves.
 
 - To `/kickoff`: the blocking questions are its **Ask before coding** list, and the
   assumptions belong in the map.
+- To `/shape`: the answers and the assumptions are what the plan is built on, and it
+  runs next. A hole that reaches the build as a task instead of a question is a hole
+  nobody will look for again.
 - To the PR later: every assumption that was never answered goes in the PR
   description, so the reviewer sees the decision rather than discovering it.
 - To `/write-tests`: every answer becomes a scenario, and every assumption becomes

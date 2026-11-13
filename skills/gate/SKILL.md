@@ -31,6 +31,15 @@ The package manager comes from the lockfile — `pnpm-lock.yaml`, `yarn.lock`,
 
 `$ARGUMENTS` names a single check: run only that, and mark the rest ⏭️.
 
+**`package.json` or the lockfile is in the diff: send a dep-auditor** before the
+checks run, because a dependency is the one failure a green build does not catch.
+It asks first whether the repo or the platform already does the job, then returns
+adopt, adopt with a pin, or reject — with the kilobytes, the last publish, the
+maintainer count, the install scripts, the licence and the advisories behind it. It
+installs nothing. A licence that cannot ship in a commercial product, or an install
+script in a package nobody has heard of, stops the gate the way a failing check
+does.
+
 ## 2. Run them
 
 In this order, because this is the order that tells you most for the time it costs:
@@ -71,6 +80,16 @@ is scope creep; ignoring one that is ours is the bug we were trying to catch.
   pushed it.
 - Really unsure: re-run that one check on a clean worktree of the base
   (`git worktree add`), and say in the output that this cost a fresh install.
+
+**A failure that doesn't reproduce is a third answer, not a pass.** Re-running until
+it goes green is how a suite stops meaning anything, so don't: send a
+**flaky-test-hunter** with the test and the error. It measures the rate before it
+touches anything, names the class — shared state, order, time, race, randomness —
+fixes the cause, and reports the rate after. Retries, longer timeouts,
+`waitForTimeout`, skips and loosened assertions are banned, and if the only honest
+fix is one of those it comes back and says so. When the race turns out to be the
+app's rather than the test's, that is a bug at the same rate for users, and it goes
+to `/regress`.
 
 ## 4. Fix, or stop
 
