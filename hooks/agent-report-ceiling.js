@@ -12,6 +12,7 @@ const ROLE_AGENTS = [
   'Suite runner',
   'Screen walker',
   'Screen matcher',
+  'Abuse walker',
 ];
 
 const LINE_CEILING = Number(process.env.CLAUDE_REPORT_CEILING) || 24;

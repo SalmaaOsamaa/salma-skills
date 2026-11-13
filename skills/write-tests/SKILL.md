@@ -1,6 +1,6 @@
 ---
 name: write-tests
-description: Turn a Jira ticket into Playwright specs — read its acceptance criteria, digest the states from its Figma design, enumerate the scenarios with named test design techniques, write the specs where this repo keeps them, run them, wire them into CI, and leave a coverage note under docs/test-cases/. Use when the user asks for test cases, tests or Playwright specs for a ticket.
+description: Turn a Jira ticket into Playwright specs — read its acceptance criteria, digest the states from its Figma design, then enumerate against three floors with named test design techniques: 30 scenarios, 30 flows and user journeys, and the abuse floor. Writes the specs where this repo keeps them, runs them, wires them into CI, and leaves a coverage note under docs/test-cases/. Use when the user asks for test cases, tests, user flows, user journeys or Playwright specs for a ticket.
 argument-hint: "<ticket key> [Figma or preview URL]"
 ---
 
@@ -75,8 +75,25 @@ winner — say which two disagree and ask.
 List every scenario before writing a line of code, and name the technique that
 produced each one. Depth follows risk: a P1 on the booking or payment path earns
 every pass below; a one-AC copy or config change earns pass 1 and the locale row,
-and says so rather than padding itself out. Aim past 30 executed scenarios on a
-real feature.
+and says so rather than padding itself out.
+
+**Three floors, counted separately, because they are three different kinds of
+work:**
+
+| Floor | From | What it proves |
+| --- | --- | --- |
+| 30 scenarios | passes 1 to 4 | Each control does what the ticket promised |
+| 30 abuse cases | pass 5, and **hammer** in full | It holds when nobody follows the ticket |
+| 30 flows and journeys | pass 6 | The seams between controls, and between sittings |
+
+A feature earns all three. So does a bug — `/regress` generates the third one from
+the bug's own path. Keep the happy path under a third of the total: a suite that is
+mostly happy path is a suite that agrees with the developer.
+
+A change that genuinely has no thirty in it says so in one line **and names the
+passes and multipliers it ruled out, with the reason**. The floor is there to make
+you look for the twenty-ninth case, not to be padded — thirty rows that differ by a
+word fail it as surely as six do.
 
 ### Pass 1 — partition, then push the edges
 
@@ -145,7 +162,65 @@ What sends tickets back from QA in this app. Take every row the change touches:
 | 7 | **Regression on shared surfaces** | The pages the change really reaches — the 🔴 list from `/impact`, plus `/` and `/search` |
 | 8 | **Console and network** | No new console errors, no 4xx or 5xx to the app's own API |
 
-### Pass 5 — combine the dimensions
+### Pass 5 — the abuse pass
+
+Passes 1 to 4 enumerate what the ticket promised. This one enumerates what the user
+does anyway: the button pressed three times, the back arrow at the wrong moment, the
+pasted name with an emoji in it, the 500 nobody stubbed.
+
+Open `~/.claude/skills/hammer/catalogue.md` and take, at minimum, **the floor of
+ten** — cases 1, 4, 8, 15, 18, 22, 29, 56, 69 and 120 — plus every family its
+picking table says this feature's controls owe. Each one arrives with its oracle
+already written; carry the oracle, not just the abuse.
+
+Ten is the floor for a ticket that renders anything at all. A feature with a control
+that writes to the server — a booking, a payment, a favourite, a review — earns the
+whole run instead: say so and hand it to **hammer**, which has the surface
+inventory, the invariant fixture, the live hunt for the cases nobody listed, and
+thirty-plus cases as its own minimum. Enumerating them here and there both is how
+the same scenario gets tested twice and the expensive half gets tested never.
+
+### Pass 6 — the flows and the journeys
+
+Passes 1 to 5 enumerate controls. This one enumerates paths, because most of what
+comes back from QA lives in the seam between two controls rather than in either of
+them: the button worked, the list worked, and the category the user picked at step
+one was gone by step three.
+
+Three levels, and they are separate work:
+
+| | Proves | Shape |
+| --- | --- | --- |
+| A scenario | One control does what it promises | Passes 1 to 4 |
+| A flow | What carries over between steps, and what is lost | One `test`, one `test.step` per step |
+| A journey | What survives a closed tab, a new device, a week | One `test`, two contexts, `storageState` between them |
+
+**Thirty flows and journeys, minimum, of which at least four are journeys.** Don't
+invent them — derive them. Write the spine, the one path the ticket is about, number
+its steps, then apply the eight multipliers from
+`~/.claude/skills/write-tests/flows.md`: the entries, the abandonments, the
+resumptions, the detours, the reversals, the failures, the personas and the
+multi-session journeys. A five-step spine yields thirty-nine distinct paths that way
+and none of them is a restatement.
+
+Two of the thirty-nine are worth naming here because they are the ones almost never
+tested and the ones that break most often:
+
+- **the cold deep link** — the URL pasted into a new tab, with no client-side
+  history for the app to lean on;
+- **the 401 mid-flow** — step three's call comes back unauthenticated, the user signs
+  in, and has to land back where they were rather than at the start.
+
+The rule that keeps this from being thirty duplicates: **a flow never re-asserts
+what a scenario proved.** It asserts at the seams — what carried over, what the URL
+says, what the server has at the end, and what the back button does from here. A
+flow whose only possible failure is one a scenario already covers is a duplicate,
+and it comes off the list.
+
+`flows.md` has the generator, the spec shapes for both levels, the counting table,
+and the bug variant — a bug gets its thirty too, with its own path as the spine.
+
+### Pass 7 — combine the dimensions
 
 The dimensions are locale (`ar`, `en`), viewport (390×844, 1440×900), auth (guest,
 signed in) and anything pass 1 left as a real partition. Count the full grid first.
@@ -168,6 +243,13 @@ for a fraction of the runtime. Say in the note which set was generated and why.
 
 Never write the same assertion once per locale. The projects do the multiplying.
 
+**Pass 6 does not multiply like this.** Thirty flows across four projects is a
+hundred and twenty of the slowest tests in the suite, and it buys very little: a
+flow's failure modes are in its seams, not in its locale. Run the whole flow set on
+one project — Arabic mobile, which is what a guest gets — and pick the three or four
+flows whose seams the ticket actually touches to run on the others. Say which, and
+why those.
+
 ### Then check the altitude
 
 Before any spec exists, push each scenario to the cheapest level that can prove it:
@@ -178,10 +260,15 @@ Before any spec exists, push each scenario to the cheapest level that can prove 
 | Price maths, date ranges, formatters, slug builders | unit |
 | A component's empty, error and disabled render | component |
 | Routing, navigation, the state machine, the risk classes | E2E |
+| Every flow and every journey | E2E, and nowhere else |
 
 A scenario that doesn't need a browser doesn't get one — risk class 1 is one unit
 test over the locale files, not two E2E assertions per page. Say which scenarios
 moved down and where they went.
+
+Pass 6 is the exception that doesn't move. A flow is a statement about real
+navigation, real storage and a real back button; the cheapest level that can prove
+it is a browser, and a flow pushed down to a reducer test proves the reducer.
 
 The unit and component rows go to the **unit-tests** skill, which owns the runner,
 the file naming and the case tables at that level: hand it the list rather than
@@ -217,8 +304,10 @@ e2e/
 │  ├─ locale.ts                    the ar and en contexts the projects use
 │  └─ auth.ts                      the storageState for guest and signed in
 ├─ <area>/
-│  └─ <KEY>-<slug>.spec.ts         one file per ticket, area from the route
-playwright.config.ts               the projects from pass 5
+│  ├─ <KEY>-<slug>.spec.ts         the scenarios, passes 1 to 4
+│  ├─ <KEY>-flows.spec.ts          the flows from pass 6
+│  └─ <KEY>-journeys.spec.ts       the multi-session ones
+playwright.config.ts               the projects from pass 7
 ```
 
 `<area>` comes from the route the feature lives on — `search/`, `booking/`,
@@ -227,7 +316,7 @@ matches the branch, the way `docs-write` does.
 
 Whatever the config already carries, these four have to be in it:
 
-- **Projects** — one per combination chosen in pass 5, each pinning its locale and
+- **Projects** — one per combination chosen in pass 7, each pinning its locale and
   viewport. `baseURL` from the config, or a preview URL in `$ARGUMENTS`.
 - **`storageState`** — guest and signed-in as project settings, not a sign-in
   walked through the UI in every spec.
@@ -278,8 +367,9 @@ await page.route('**/api/map/units*', route => route.abort('failed'))
   no knowledge of test ids at all.
 - **`expect.soft()`** when one scenario makes several independent checks, so the
   run reports all of them instead of stopping at the first.
-- **Tag `@critical`** on pass 1's happy paths and pass 2's forbidden transitions.
-  Stage 6 runs those on every PR and the rest nightly.
+- **Tag `@critical`** on pass 1's happy paths, pass 2's forbidden transitions, and
+  pass 6's three: the spine, the cold deep link and the 401 mid-flow. Stage 6 runs
+  those on every PR and the rest nightly.
 - An **axe pass** (`@axe-core/playwright`) on each page the ticket touches. It
   catches real defects and it hands you the accessible names `getByRole` depends
   on.
@@ -291,6 +381,24 @@ await page.route('**/api/map/units*', route => route.abort('failed'))
   copied setup is a file nobody will keep updated.
 - Real URLs for dynamic routes come from `ROUTES` in `lighthouserc.js`.
 
+Flow and journey files take four more rules, and a writer that hasn't been given
+them will write thirty scenarios in a trench coat:
+
+- **One `test` per flow, one `test.step` per step.** Never one test per step — a
+  flow exists to prove that step four runs on the state step three really left, and
+  five tests sharing a fixture each start from the state you believed in instead.
+- **A seam assertion after every step**, not only at the end: `toHaveURL` where the
+  step changed the URL, and a check that the earlier choice is still applied.
+- **Shoot every step**, named `s1-`, `s2-`, so the folder reads in order. On a flow
+  the screenshot sequence is the explanation.
+- **A long timeout is correct here.** `test.setTimeout(90_000)` on an eight-step
+  flow is not a smell and must not be "fixed" by splitting the test. Say so in the
+  note.
+
+A journey file adds the handover: two contexts in one test, `storageState` carried
+between them, a different viewport on the second, and every context closed.
+`~/.claude/skills/write-tests/flows.md` has both shapes written out.
+
 ## 6. Run them
 
 Send a **suite-runner** with the repo's own command and a dump path. Playwright
@@ -300,7 +408,11 @@ the test or the app is the wrong one. Then act on that, exactly, by the rules be
 
 - **Per PR**: `--grep @critical` across all projects. **Nightly**: the full suite,
   `--shard=1/4` in CI so the wall clock stays reasonable. Say which of the two this
-  run was. Stage 7 is what makes both of them actually happen without you.
+  run was.
+- **Thirty flows is not a pull-request check.** They are the slowest tests in the
+  suite by an order of magnitude. `@critical` on the spine, the cold deep link and
+  the 401 mid-flow; the other twenty-seven run nightly, sharded. Say what the two
+  numbers are. Stage 7 is what makes both of them actually happen without you.
 - Green: how many scenarios, on which projects.
 - Red: open the trace before touching anything. A wrong selector or a bad wait is
   the test's fault — fix it. The app doing what a criterion forbids is a bug — leave
@@ -314,6 +426,11 @@ the test or the app is the wrong one. Then act on that, exactly, by the rules be
   it into passing.
 - One project fails while the others pass — usually Arabic, usually mobile. Say
   which project, because that is the bug.
+
+Green across every project is the end of this skill, not the end of the testing. It
+means the feature does what the ticket said when it is used the way the ticket
+imagined. Say so in one line and offer `/hammer` — the pass that uses it the way
+nobody imagined.
 
 ## 7. Keep them running
 
@@ -330,7 +447,7 @@ Look in `.github/workflows/` first.
 
 What the job needs, when it's new:
 
-- **On `pull_request`**: `--grep @critical` across every project from pass 5. This
+- **On `pull_request`**: `--grep @critical` across every project from pass 7. This
   is the gate, so it has to come back inside about ten minutes — people learn to
   ignore anything slower. Over that, `--shard` it across a job matrix.
 - **Nightly on a schedule**: the full suite, every project, no `--grep`.
@@ -367,6 +484,7 @@ became code. It is cheap to write down and it is the record QA reads.
 # <KEY> — <title>
 
 Scenarios: 14 E2E · 3 unit · 52 executed across 4 projects · 6 manual · 2 not covered
+Flows: 31 · journeys 5 · spine + deep link + 401 on every PR, the rest nightly
 Projects: full grid · pairwise set from PICT, 64 combinations covered in 10
 
 ## Covered
@@ -380,6 +498,18 @@ Projects: full grid · pairwise set from PICT, 64 combinations covered in 10
 ## State machine
 
 The table from pass 2, with the transition each scenario covers.
+
+## Flows and journeys
+
+The spine with its steps numbered, then one row per flow: the multiplier that
+produced it, the seam it asserts, and its spec. The journeys say what crossed the
+handover and what was deliberately aged.
+
+| # | Flow | Multiplier | Seam it asserts | Spec |
+| --- | --- | --- | --- | --- |
+
+Then the multipliers that were ruled out, with the reason — that list is the
+evidence the floor of thirty was applied rather than guessed at.
 
 ## Manual only
 
@@ -402,7 +532,7 @@ node links, so the next person can see what the specs were measured by.
 One line, then the table:
 
 ```text
-🧪 GG-822 · 17 written · 52 executed · 50 passing · 6 manual · pairwise, 10 projects
+🧪 GG-822 · 17 scenarios · 31 flows · 5 journeys · 52 executed · 50 passing · 6 manual
 ```
 
 | # | Scenario | Criterion | Technique | Projects | Result |

@@ -41,6 +41,15 @@ Screenshot the moment it goes wrong.
   was tried and what happened instead. Never write the document for a bug that didn't
   reproduce — a guess sends the next person down the wrong path.
 
+Before you leave the browser, write down two things the write-up needs and nobody
+can recover later: **which entry point you reproduced it from** — a cold deep link,
+a click in from search, the back button, a resumed session — and **which step of the
+flow it broke at**. Then try the one other entry point you'd bet on.
+
+Those two facts are the spine `/regress` generates its thirty flows from, and an
+entry point nobody recorded is the commonest reason a fixed bug comes back on a
+path nobody tried.
+
 ## 4. Find the mechanism
 
 From what reproduced, go into the code: which value, built where, read where, and why

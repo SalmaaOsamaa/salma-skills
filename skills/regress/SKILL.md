@@ -81,20 +81,49 @@ ever write are the ones next to the one that just failed.
   error.
 - The same bug in the mirror: Arabic when it was found in English, mobile when it
   was found on desktop, hard refresh when it was found on a client navigation.
+- The family it belongs to in `~/.claude/skills/hammer/catalogue.md`. A bug on the
+  second click has siblings at the third, at two tabs, and at back-then-click; a bug
+  on a null field has them at a missing field and at a string where a number was
+  promised. The catalogue lists them with their oracles already, which is cheaper
+  than deriving the same three twice.
 
-Three or four siblings. Stop where they stop being about this bug.
+Three or four siblings at that level. Stop where they stop being about this bug.
+
+### Then the thirty
+
+Siblings cover the bug's class at the cause. They do not cover the paths a user
+takes to reach it, and a bug that only happens on a cold deep link or after a
+resumed session has no siblings at the cause at all — it has entries and
+resumptions.
+
+So a bug earns the same floor a feature does: **thirty flows and journeys**, with
+the bug's own path as the spine. `~/.claude/skills/write-tests/flows.md` has the
+table that generates them from that spine — the bug reached from each entry, the
+bug at each step of the flow it lives in, abandon-and-resume through it, and the
+mirror in the other locale, viewport and auth state.
+
+Row 1 is the only one that has to fail before the fix; it is the test stage 3
+already wrote. The other twenty-nine are what stop the next one, and they are
+written after the fix like any other coverage.
+
+Hand them to `/write-tests` when there are more than a handful — it owns the
+enumeration, the spec folder and the CI wiring, and it counts them into the same
+coverage note instead of a second file nobody finds.
 
 ## 6. Why it escaped
 
 Name it in one line, and be specific — this is the only part of the run that
 prevents the next bug rather than this one.
 
-Against the risk classes in **write-tests** stage 3:
+Against the risk classes in **write-tests** pass 4 and the families in **hammer**'s
+catalogue:
 
 | It escaped because | Then |
 | --- | --- |
 | The class is in the list and nobody ran it | Say which class, and that the gap was coverage, not the list |
-| The class is not in the list | Say which class is missing. It belongs in `write-tests` pass 2, and that is a change to the skill |
+| The class is not in the list | Say which class is missing. It belongs in `write-tests` pass 4, and that is a change to the skill |
+| It took a second click, a back button, a cut network or a strange input | Name the catalogue family and case number, and run `/hammer <KEY> <family>` — the rest of that family is untested too |
+| The catalogue has no case for it | Add one, with its oracle. A bug that escapes and leaves no case behind escaped for nothing |
 | The suite has it but doesn't run on every PR | The CI job in `write-tests` stage 7 is the fix |
 | It needs data nobody can create in a test | It stays manual. Say so, and put it in the note |
 | The ticket never said what should happen | `/sharpen` on the next one. An unasked question became a bug |

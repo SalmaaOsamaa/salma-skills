@@ -1,6 +1,6 @@
 ---
 name: prove
-description: Prove the work between building it and shipping it — map the blast radius, move the hard-coded text into both languages, test it at the cheapest level that proves it, then read it cold in a fresh agent. The middle of the quest /kickoff opens and /done finishes. Built on the impact, i18n, write-tests, unit-tests and selfie skills.
+description: Prove the work between building it and shipping it — map the blast radius, move the hard-coded text into both languages, test it at the cheapest level that proves it, beat on it until something gives, then read it cold in a fresh agent. The middle of the quest /kickoff opens and /done finishes. Built on the impact, i18n, write-tests, unit-tests, hammer and selfie skills.
 disable-model-invocation: true
 argument-hint: "[ticket key] [one stage, like impact]"
 ---
@@ -9,10 +9,11 @@ argument-hint: "[ticket key] [one stage, like impact]"
 
 The code works on your machine. This is everything between that and a reviewer.
 
-Four stages, in the order their outputs feed each other: **impact** finds what the
+Five stages, in the order their outputs feed each other: **impact** finds what the
 change reaches, **i18n** settles the copy before a spec pins it, **write-tests** and
-**unit-tests** prove it, and **selfie** reads the finished thing cold. Run each one
-with the skill it names, so the output matches running that skill on its own.
+**unit-tests** prove it does what the ticket said, **hammer** proves it holds when
+nobody follows the ticket, and **selfie** reads the finished thing cold. Run each
+one with the skill it names, so the output matches running that skill on its own.
 
 Run it once the feature does what the ticket asks. `/done` ships what this leaves.
 
@@ -24,13 +25,13 @@ a commit, a PR or Jira.
 Start with one line:
 
 ```text
-🛡️ /prove · GG-822 · 4 stages to clear
+🛡️ /prove · GG-822 · 5 stages to clear
 ```
 
 After each stage, and when one waits on the user, one progress line:
 
 ```text
-🟩🟩🟨⬜  3/4 🧪 Writing the specs…
+🟩🟩🟨⬜⬜  3/5 🧪 Writing the specs…
 ```
 
 🟩 cleared, 🟨 in progress, ⬜ to do, ⏭️ skipped, 🟥 stopped.
@@ -40,7 +41,8 @@ After each stage, and when one waits on the user, one progress line:
 | 1 | 🎯 Impact | Blast radius mapped |
 | 2 | 🌍 Copy | Both languages |
 | 3 | 🧪 Tests | Scenarios proved |
-| 4 | 🤳 Selfie | Read cold |
+| 4 | 🔨 Hammer | Nothing gave |
+| 5 | 🤳 Selfie | Read cold |
 
 Badges, when earned:
 
@@ -48,13 +50,15 @@ Badges, when earned:
 - 🌍 **Bilingual**: nothing hard-coded left in the diff.
 - 🔬 **Cheapskate**: more than half the scenarios proved without a browser.
 - 🧪 **Thorough**: past 30 scenarios executed.
+- 🔨 **Unbreakable**: the whole abuse floor held, first run.
+- 🐛 **Exterminator**: hammer found a bug a user could hit, and it is fixed.
 - 🤳 **Flawless**: selfie came back with nothing.
 - 🏜️ **Right-sized**: a stage skipped itself, with a reason.
 
 ## How the run holds together
 
-Four stages reading diffs, locale files, a Figma node and a test suite will fill a
-window before the specs are written — and then compaction throws out the 🔴 list
+Five stages reading diffs, locale files, a Figma node, a test suite and a live
+browser will fill a window before the specs are written — and then compaction throws out the 🔴 list
 along with the trace it can't tell apart. So the run is built the other way around.
 
 **The stages read the ledger, not the scrollback.** Each one appends its block to
@@ -74,22 +78,23 @@ asks as possible, and every answer goes under `decided` so the next stage doesn'
 ask it again. Four scouts asking the same thing is one question.
 
 Say the agent count on the board as a stage runs, so a quiet two minutes reads as
-work rather than a hang: `🟩🟩🟨⬜ 3/4 🧪 4 writers on 4 spec files…`.
+work rather than a hang: `🟩🟩🟨⬜⬜ 3/5 🧪 4 writers on 4 spec files…`.
 
 ## 0. Size the run
 
 Read the change before running anything — `git diff origin/staging...HEAD --stat`
 plus `git status --porcelain` — and decide which stages apply. A stage that doesn't
 is ⏭️ with one line saying why, not a stage run for the look of it. This is the
-judgement the skill is for: four stages on a copy change teaches you to stop
+judgement the skill is for: five stages on a copy change teaches you to stop
 running it.
 
 | What changed | What runs |
 | --- | --- |
-| A shared component, a hook, a provider, a layout, a locale file | all four |
+| A shared component, a hook, a provider, a layout, a locale file | all five |
 | One page, imported nowhere else | ⏭️ impact, then the rest |
-| Pure logic — a util, a mapper, a reducer, no markup | ⏭️ impact, ⏭️ copy, unit only at stage 3 |
-| Copy or a locale key alone | ⏭️ impact, the locale test at stage 3, then selfie |
+| Pure logic — a util, a mapper, a reducer, no markup | ⏭️ impact, ⏭️ copy, ⏭️ hammer, unit only at stage 3 |
+| Copy or a locale key alone | ⏭️ impact, ⏭️ hammer, the locale test at stage 3, then selfie |
+| Anything with a control that writes to the server | all five, and stage 4 in full |
 | Config, types, a build file, someone else's test | say the build is the whole check, and stop |
 
 A single stage name in `$ARGUMENTS` runs that one and nothing else. The ticket key
@@ -145,6 +150,9 @@ Route by what stage 0 found, and never enumerate the same scenarios twice.
   **write-tests** skill with the ticket key. Its stage 3 enumerates every scenario
   with the technique that produced it, and its altitude check hands the cheap rows
   down to **unit-tests** on its own. Let it do that. Don't also run unit-tests here.
+  It carries three floors and reports all three: 30 scenarios, 30 flows and
+  journeys, and the abuse floor of ten that stage 4 then takes up to thirty. A stage
+  3 that reports one number has only done a third of itself.
 - **Pure logic, nothing rendered**: run the **unit-tests** skill alone. Its stage 6
   names what needs a browser. That list isn't empty: the change was never pure
   logic, so run write-tests on those rows after all.
@@ -161,29 +169,71 @@ behaviour you chose — which is how the PR defends it instead of hiding it.
 - A runner or a CI job is missing: write-tests and unit-tests each ask once before
   adding one. Those answers outlive this ticket, so they are yours to give.
 
-## 4. Selfie
+## 4. Hammer
+
+Stage 3 proved the feature does what the ticket said. Run the **hammer** skill to
+find out what it does when nobody reads the ticket.
+
+The order matters as much as it did at stage 2. Hammer needs the specs to exist
+first — it reads the coverage note so it doesn't spend an afternoon re-running the
+happy path, and it writes its cases into the same suite, beside them.
+
+What it is given, so it doesn't rediscover any of it:
+
+- stage 1's 🔴 routes, which are the surfaces its cases have to hold on;
+- the Arabic approved at stage 2, because half the abuse catalogue is in the other
+  direction;
+- `docs/test-cases/<KEY>-<slug>.md` from stage 3, as the list of what is already
+  covered.
+
+**It is scoped to the feature, not the diff.** That is the whole reason this stage
+is separate from stage 3: a user doesn't know where your branch starts, so the
+control you didn't touch is in scope anyway.
+
+This is the one stage that prints something other than the quest line. Hammer has a
+board of its own — every case as a glyph and the one in flight named — and it goes
+under the quest line while the stage runs, because 38 cases don't fit in a 🟨. The
+quest line still moves on its own when the stage clears.
+
+Its findings split the same way a failing criterion does:
+
+- 🐛 that a user can hit today — a duplicate booking, lost input, one user's data on
+  another's screen — is 🟥 and the quest stops here. Same rule as stage 3: a bug is
+  something to fix, not something to push, and `/regress` fixes it with the test
+  still proving it.
+- 📐 that the oracle was wrong: the case is corrected and kept, and the reasoning
+  goes in `decided` so it isn't re-litigated next ticket.
+- ❓ that nobody ever decided: it comes back to you batched with the rest of the
+  run's questions, and the default taken goes in `open`.
+
+⏭️ only on what stage 0 sized out. Even then, the floor of ten from **write-tests**
+pass 5 already ran inside stage 3 — the floor is never skipped, the full run is
+earned.
+
+## 5. Selfie
 
 Run the **selfie** skill last, so the fresh agent reads the specs as part of the
 change rather than as the thing the change is measured by.
 
-It asks which findings to fix. Anything fixed here landed after stage 3 ran, so the
-suite is now stale: run it once more and say whether it still passes.
+It asks which findings to fix. Anything fixed here landed after stages 3 and 4 ran,
+so the suite is now stale: run it once more and say whether it still passes.
 
 ## Final card
 
 ```markdown
 ### 🛡️ Proved · GG-822
 
-🟩🟩🟩🟩
+🟩🟩🟩🟩🟩
 
 | | Stage | Result |
 | --- | --- | --- |
 | 🎯 | Impact | 11 routes · 🔴 4 |
 | 🌍 | Copy | 3 strings moved · 1 RTL fix |
-| 🧪 | Tests | 17 written · 52 executed · 50 passing · 6 manual |
+| 🧪 | Tests | 17 scenarios · 31 flows · 5 journeys · 52 executed · 6 manual |
+| 🔨 | Hammer | 38 cases · 34 held · 3 🐛 · 1 ✋ |
 | 🤳 | Selfie | 3 found · 2 fixed · 1 declined |
 
-🏅 🔬 Cheapskate · 🧪 Thorough
+🏅 🔬 Cheapskate · 🧪 Thorough · 🐛 Exterminator
 
 Covered: `docs/test-cases/GG-822-keep-map-view-while-browsing.md`
 Ledger: `.claude/ledger/GG-822.md` · 13 agents · 2 open

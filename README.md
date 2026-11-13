@@ -25,8 +25,9 @@ catch bugs don't depend on anyone remembering them.
    [build it]
 /figma-digester 3   the match loop — screenshot, judge, fix, round again
       ↓             the screen matches the frame, or you get asked why not
-/prove              impact → i18n → write-tests → unit-tests → selfie
-      ↓             blast radius, both languages, the specs, a cold read
+/prove              impact → i18n → write-tests → unit-tests → hammer → selfie
+      ↓             blast radius, both languages, the specs, the abuse,
+      ↓             a cold read
 /done               branch-name → gate → commit-message → pr-description
                     → check-review → smoke → update-ticket
                     checks green, PR up, Gemini answered, preview walked, Jira told
@@ -40,6 +41,41 @@ The match loop is level 3 of `figma-digester`, and `/kickoff` runs it itself whe
 the branch already has the screen on it — so picking a ticket back up checks the
 design before anything else. On a fresh branch it banks the recipes instead and
 hands you the one command.
+
+A feature carries three floors, and `/write-tests` reports all three because they
+are three different kinds of work. **30 scenarios** prove each control does what the
+ticket promised. **30 flows and journeys** prove the seams — what carries over
+between steps, and what survives a closed tab, a new device or a week. **30 abuse
+cases** prove it holds when nobody follows the ticket. A bug earns all three too,
+generated from its own path as the spine, which is `/regress`.
+
+The flows are the ones that didn't exist before, and the reason is that a test of a
+button and a test of a list will never catch the category that was gone by step
+three. `flows.md` is the generator rather than a list: write the spine, number its
+steps, then apply eight multipliers to it — the entries, the abandonments, the
+resumptions, the detours, the reversals, the failures, the personas and the
+multi-session journeys. A five-step spine yields thirty-nine distinct paths that way,
+and the two worth naming are the ones almost nobody tests: the cold deep link into
+the middle of a flow, and the 401 at step three that has to land the user back where
+they were. One rule keeps the three floors from becoming ninety duplicates — a flow
+never re-asserts what a scenario proved, it asserts at the seams.
+
+The happy path is the cheap half of testing. `/hammer` is the other half: it takes
+the whole feature rather than the diff — a user doesn't know where a branch starts —
+inventories every control actually on the screen, and then runs the abuse catalogue
+at it in a real browser. The same button clicked three times, back pressed
+mid-request, the network cut, ten thousand characters pasted into a name, a 500
+nobody stubbed. `catalogue.md` holds 128 cases in ten families, each with the oracle
+that decides whether it held, and a floor of ten that every feature gets whatever it
+does.
+
+Two things make it more than clicking around. Every case ends up a Playwright spec,
+so a bug found on a Tuesday afternoon can't come back in six weeks. And every one of
+those specs runs behind the `harness.md` fixture, which fails a test for a console
+error, a duplicate `POST`, a spinner with no end, a raw locale key on screen or a
+page that scrolls sideways — whether or not the scenario was about any of them.
+`/write-tests` pass 5 carries the floor of ten; `/hammer` carries the rest, and
+`/regress` reads the same catalogue to find the siblings of a bug that escaped.
 
 Designs here are drawn in one direction and shipped in two. `/mirror` takes the
 direction that exists and makes the other explicit — it restates every frame with
@@ -76,6 +112,8 @@ file, `copy-scout` finds the hard-coded strings, `design-scout` reads one design
 frame, `design-checker` re-reads a design cold and says where the digest is wrong,
 `screen-walker` puts the app into one drawn state and screenshots it,
 `screen-matcher` judges that screenshot against the frame with no sight of the code,
+`abuse-walker` runs one family of abuse cases against a live feature and says which
+oracles broke,
 `spec-writer` writes one spec file, `suite-runner` runs a suite and says which of
 the test or the app is wrong, `cold-reviewer` reviews one dimension of a branch.
 Their tools are cut to the job — a scout can't edit, and the matcher has nothing but

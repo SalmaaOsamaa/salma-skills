@@ -69,6 +69,11 @@ Show one line, then one table:
 page, device, what broke and the screenshot path. Don't fix anything: offer to look
 into the 🔴 ones.
 
+All 🟢 means the pages load and the main path walks. It does not mean the feature
+holds — nothing here clicked anything twice, cut the network or pressed back at the
+wrong moment. Say that in one line and offer `/hammer`, which does all three and
+leaves specs behind instead of a screenshot folder.
+
 End with one bold line, fresh each time, such as
 **💨 No smoke, no fire. The preview is clean.** or
 **🔥 Smoke on `/map` mobile. Worth a look before QA finds it.**

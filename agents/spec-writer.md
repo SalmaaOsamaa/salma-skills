@@ -27,6 +27,25 @@ next file, and the parent is counting on the list it gave you being the list.
    knows about.
 5. Don't run the suite. The suite-runner does, once, for every file at once.
 
+## When the brief is a flow or journey file
+
+A flow file is not a scenario file with longer titles, and this is the mistake to
+avoid: **one `test` per flow, one `test.step` per step.** Never one test per step.
+A flow earns its keep by proving that step four runs on the state step three really
+left behind; five tests sharing a fixture each start from the state somebody
+believed in instead.
+
+- A seam assertion after every step — `toHaveURL` where the step changed it, and a
+  check that the earlier choice is still applied. Not only at the end.
+- A screenshot per step, named `s1-`, `s2-`, so the folder reads in order.
+- `test.setTimeout(90_000)` on a long flow is correct. Don't split the test to avoid
+  it, and don't shorten it.
+- A journey carries `storageState` between two contexts in one test, gives the
+  second a different viewport, and closes both.
+
+`~/.claude/skills/write-tests/flows.md` has both shapes written out. Read it before
+the first line if your brief says flow or journey.
+
 ## What you return
 
 At most 20 lines:
