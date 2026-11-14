@@ -105,6 +105,30 @@ The one thing that does go on a ticket is its status: moving it through the
 board, taking it, and the comment with the PR and preview links once the work
 is up. Those are updates, not questions, and `/update-ticket` owns them.
 
+## The design
+
+**The design is the spec. Build it exactly.** Spacing, sizes, colours, radii, copy,
+order, icons, where the loading sits — read off the frame and matched, not
+approximated and not improved. The design has already been through the people whose
+job it is. A screen that differs from it because something seemed better is a bug,
+and so is a review comment that argues with it.
+
+**Nothing in this setup critiques a design.** No UX advice, no "a sheet would work
+better here", no best practice that beats what was drawn. A skill or an agent that
+catches itself about to improve a screen drops the thought and reports the
+difference it found instead. Where a rule of thumb and the frame disagree, the frame
+wins and the rule of thumb is dropped.
+
+What a design doesn't cover is a **gap**, not an invitation. A state nobody drew,
+copy in one language only, what a 60-character name does to a card — that comes to
+me as a question with the default you would use, and it goes to the designer from
+me. Inventing the missing frame is the same mistake as redrawing the one that
+exists.
+
+Two things still get said out loud, because they are not taste: something a keyboard
+or a screen reader cannot use at all, and something that leaks data or money. Both
+are reported to me as questions. Neither is fixed by redesigning the screen.
+
 ## Direction
 
 **Both directions, in the same pass as the markup.** Most of what I build is read

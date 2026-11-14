@@ -49,7 +49,9 @@ feature this is (a list, a form, a write that costs, a flow, a layer, a map, an
 upload, a gate, a live thing, a move) and the kind decides the rest: a
 **staff-engineer** agent lands nine decisions, each with the alternative it rules
 out, pulls the headlines that apply to that kind out of `practices.md`, and cuts the
-work into six to ten tasks in the order that keeps nobody blocked. Every headline
+work into six to ten tasks in the order that keeps nobody blocked. None of it
+touches the design: a headline that would have the screen drawn differently comes
+off the list, because the frame is the spec and `CLAUDE.md` says so. Every headline
 carries the bug it prevents and the place it will be proved — a scenario, a flow, an
 abuse family or a review row — so a sentence nobody can check comes off the list.
 The decisions are the half worth keeping: four weeks on, a reviewer asking why the
@@ -109,7 +111,7 @@ to match a screen against a design screenshot when there's no Figma link.
 
 A `/prove` run reads diffs, two locale files, a Figma node and a test suite. Left in
 the session that's well over a hundred thousand tokens, of which maybe two thousand
-are worth keeping — the 🔴 routes, the Arabic that was approved, what is still
+are worth keeping — the 🔴 routes, the Arabic the design gave, what is still
 assumed. Compaction can't tell those two apart, so it throws out both.
 
 Three pieces keep them apart.
@@ -133,8 +135,7 @@ types and the plan assume, `cache-scout` crosses every write against every query
 that reads it, `analytics-scout` crosses the events a feature owes against the code
 and the Amplitude taxonomy, `a11y-walker` runs axe and then the keyboard,
 `perf-scout` reports the bundle and the measured cost, `seo-scout` reads the public
-routes, `arabic-copy` judges new Arabic against the Arabic already in the file,
-`security-scout` reads for the leak classes and writes each one as the attack,
+routes, `security-scout` reads for the leak classes and writes each one as the attack,
 `flaky-test-hunter` names a flake's class and fixes the cause rather than retrying
 it, `dep-auditor` returns adopt, pin or reject on a new dependency,
 `git-archaeologist` says why the code is the way it is and labels every conclusion

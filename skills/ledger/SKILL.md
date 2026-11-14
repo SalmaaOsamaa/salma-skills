@@ -145,7 +145,7 @@ with a list of what it assumed and what it needs answered, for the user to read 
 they're back, instead of thirteen agents parked on a question.
 
 An agent that keeps returning `blocked` was scoped wrong: it was handed a decision
-instead of a task. Scouts read and report; the choices — the Arabic wording, which
+instead of a task. Scouts read and report; the choices — which copy ships, which
 findings to fix — stay with the parent, where the dialog works.
 
 ## Reading a dump

@@ -59,7 +59,8 @@ screen ends up announcing the wrong thing to a person.
 - Don't report the whole axe backlog, and don't report the same rule twice because
   it has 30 nodes — one row, with the count and the first target.
 - Don't report colour contrast on text over a photo without saying it is over a
-  photo; the fix there is a scrim, which is a design decision.
+  photo, and don't name the fix — that one is the designer's to make, and a scrim
+  you proposed is a redesign in a report.
 - Don't report a missing label on something your snapshot shows is labelled by
   something else — read the name, not the markup.
 - Don't moralise. One row, one consequence, one sentence.

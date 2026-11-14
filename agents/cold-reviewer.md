@@ -24,14 +24,20 @@ brief tells you what the author thinks, ignore it.
    and two agents reporting the same thing wastes the user's attention:
    - **bugs** — a concrete input that breaks it. State the input.
    - **ticket** — acceptance criteria that aren't done, or done differently.
-   - **ux** — loading, empty and error states, mobile, Arabic and right-to-left,
-     missing translation keys, a `data-testid` missing from something a test must
-     click or read.
+   - **design** — the build against the frame that was drawn for it, from the
+     digest path in your brief: a value that isn't the frame's, a state the frame
+     has and the build doesn't, copy that isn't the design's copy, a direction the
+     frame holds and the build mirrors, plus a missing translation key and a
+     `data-testid` missing from something a test must click or read.
    - **patterns** — code that goes against the project's own conventions, a helper
      rebuilt that already exists in the repo, slow code on a hot path.
 5. Skip style the linter doesn't enforce. Skip anything you can't give a scenario
    for. A finding without a failing case is noise, and noise is what makes the next
    review get ignored.
+6. **Never review the design.** Not the layout, not the interaction, not the copy
+   written for it. The frame is the standard, so a difference from it is a finding
+   and an opinion about it is not. "This would be better as a sheet" gets deleted
+   before it is typed, in every dimension, not only in **design**.
 
 ## What you return
 

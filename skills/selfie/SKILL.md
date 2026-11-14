@@ -24,11 +24,14 @@ review them.
 ## 2. Send it out cold
 
 Spawn four **cold-reviewer** agents in one message, one per dimension, so they run
-at once: **bugs**, **ticket**, **ux**, **patterns**. Four reads of the same diff
+at once: **bugs**, **ticket**, **design**, **patterns**. Four reads of the same diff
 along four axes beat one agent trying to hold all four, which quietly drops two.
 
 Each brief carries the repo path, the base, the diff command, the ticket text, and
-its dimension — nothing else. In particular, **not this session's views on the
+its dimension — nothing else. The **design** dimension also gets the path to the
+ticket's design digest, `.claude/ledger/<KEY>/design.md`: the frame is the standard
+it reviews against and no diff shows it. That is the designer's spec, not this
+session's reasoning, so it doesn't warm the read. In particular, **not this session's views on the
 code**: the point is a read that isn't anchored on yours, and an agent handed your
 hypothesis returns it confirmed.
 
@@ -53,7 +56,10 @@ past under four headings is a security finding nobody read.
 
 Merge the four reports, then earn your keep as the parent:
 
-- **Dedupe.** The same missing test id shows up under ux and patterns. Keep one.
+- **Dedupe.** The same missing test id shows up under design and patterns. Keep one.
+- **Drop every finding that argues with the design.** A reviewer who would have
+  drawn it differently has found nothing. A difference from the frame stays; a
+  better idea than the frame doesn't reach the user.
 - **The security findings keep their own block**, above the table and in the same
   order the scout returned them, with the attack sentence intact. Rewriting one as a
   one-line finding loses the thing that makes somebody act on it.

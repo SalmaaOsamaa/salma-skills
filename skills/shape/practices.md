@@ -1,12 +1,19 @@
 # The practices
 
-What good looks like for a front-end feature, as headlines you can hand to whoever
-builds it.
+What a front-end feature of a given kind has to get right in code, as headlines you
+can hand to whoever builds it.
 
-None of these is a style opinion. Every row is a bug that has already happened,
-written as the thing you do instead — which is why each one carries the bug it
-prevents. A headline without a bug beside it is a preference, and preferences belong
-in the linter, not in a plan.
+Every row is a bug that has already happened, written as the thing you do instead —
+which is why each one carries the bug it prevents. A row with no bug beside it is a
+preference, and preferences belong in the linter, not in a plan.
+
+**None of this outranks the design.** Not one headline here is a reason to build a
+screen differently from the frame drawn for it, to argue with a layout, or to offer
+a better interaction than the one in the file. Where a headline and the design
+disagree, the design wins and the headline is dropped with the frame as the reason.
+What the design doesn't cover is a question for the designer, never a gap for this
+file to fill. `CLAUDE.md` is where that rule lives; this is the file most likely to
+break it.
 
 ## How to use it
 
@@ -54,22 +61,23 @@ in the linter, not in a plan.
 | Nothing retries by itself except a read | Two records from one failed write |
 | The error that reaches a user has been mapped — no raw message, no raw code | "Request failed with status code 500" on a booking screen |
 
-### UI
+### Fidelity
+
+Holding the frame under the conditions a frame can't show. Not one row is a change
+to what was drawn.
 
 | The headline | The bug it prevents |
 | --- | --- |
-| Every state that can exist has a frame: loading, empty, partial, error, forbidden, offline, and too much data | The screen nobody drew, shipped as whatever the code happened to render |
-| The control that started the work reports it — its own spinner, its own disabled, and it comes back | A global spinner, and a user clicking again underneath it |
-| Nothing moves after it is readable; reserve the space before the content lands | The mis-tap on a button that shifted down 40px |
-| A fast response shows no skeleton at all | The flash of skeleton that reads as a glitch |
-| The error says what to do next, in the user's language, and keeps what they typed | "Something went wrong", and an empty form |
-| Optimistic only where a rollback is visible and cheap — never on money | A confirmed booking that was never written |
-| Focus is a feature: a layer takes it, traps it, and gives it back | The keyboard user left behind the dialog |
-| Nothing is communicated by colour alone, hover alone, or an icon alone | The disabled state nobody could see |
-| Long names, long numbers and empty strings are the normal case, not the edge | The card that breaks at a 60-character property name |
+| Every value comes off the frame — spacing, size, radius, weight, colour — through the token the design uses | The 14px that was drawn at 16, and the grey that is nearly the grey |
+| Every state the screen can reach is built from the frame drawn for it; a state with no frame is a question, not a guess | The screen nobody drew, shipped as whatever the code happened to render |
+| The copy is the design's copy, character for character, in both languages | The string improved on its way into the locale file |
+| The layout holds its drawn position while content lands — the space is reserved, nothing jumps | The mis-tap on a button that shifted down 40px |
+| Loading, disabled and errors appear where the design puts them, not somewhere global | A page-wide spinner over a screen that drew a button-level one |
+| Real data in the drawn layout: a 60-character name, a seven-digit price, an empty string, Arabic-Indic digits | The card that was drawn with "Villa" in it |
 | Both directions in the same pass, and numbers never mirror | The Arabic screen that shipped a week later, broken |
-| Touch targets stay at 44px, and the hit area is bigger than the icon | The close button nobody can hit on a phone |
-| Disabled is the last resort; say why instead | The submit button that does nothing and explains nothing |
+| Optimistic only where a rollback is visible and cheap — never on money | A confirmed booking that was never written |
+| The keyboard reaches everything the mouse does, and a layer hands focus back | The keyboard user left behind the dialog |
+| The error frame carries a mapped message, never a raw one from the server | "Request failed with status code 500" inside the drawn error card |
 
 The direction rules are not a judgement call: `~/.claude/skills/mirror/rules.md` has
 what mirrors, what must not, and the three properties that break Arabic without
@@ -80,7 +88,7 @@ touching the layout.
 | The headline | The bug it prevents |
 | --- | --- |
 | Every filter maps to a parameter the server actually supports | A chip that quietly filters nothing |
-| "Nothing yet" and "nothing matches" are two different empty states, and the second one offers a way back | The dead end with no clear filters button |
+| "Nothing yet" and "nothing matches" are two different empty states — each from its own frame, and a question when only one was drawn | The dead end rendered from the wrong frame |
 | Responses are keyed to their query, and the last query wins — not the last response | Results from a filter the user already changed |
 | The count and the rows come from the same response | 24 results, 10 rows, no explanation |
 | Page and sort live in the URL; the total comes from the server, never from the page length | Page 3 that reloads as page 1 |
@@ -100,7 +108,7 @@ touching the layout.
 | Leaving with unsaved input is confirmed, once, and only when there is input | The accidental back that costs the whole form |
 | The submit disables while in flight and not before, and one submit means one request | Three submissions from an impatient user |
 | Enter submits, the right keyboard appears, and autofill is not fought | The mobile user typing a phone number on a QWERTY keypad |
-| Required or optional is marked one way across the whole form | The form where only some fields say what they need |
+| Required and optional are marked the way the frame marks them, on every field | The field the design marked and the build didn't |
 
 ## A write that costs
 
@@ -108,8 +116,8 @@ touching the layout.
 | --- | --- |
 | The request carries a key the server can recognise as the same attempt | Two bookings, one night, one guest |
 | The amount shown is the amount the server will charge, including fees and tax | The price that changed at the payment gateway |
-| The breakdown is visible before the confirm, not after | The support ticket about a fee nobody saw |
-| Confirm is a one-way door: it says what will happen, and the screen after it is not the form again | The user who confirms twice because nothing told them it worked |
+| The breakdown renders every line the frame has, from the server's numbers | The fee row that was drawn and never built |
+| Confirm leads to the screen the design says it leads to, and back does not return to the form | The user who confirms twice because the form came back |
 | "We don't know yet" is a real state, and it never renders as a failure | A paid booking shown as failed |
 | After the write, refetch and show the server's version, with a link to the record | The optimistic confirmation of a record that was never created |
 | A failure says whether anything was taken, and what happens next | The user who tries again and pays twice |
@@ -137,7 +145,7 @@ generated from exactly this: the spine, and what happens between its steps.
 | The page underneath does not scroll, and the layer scrolls on its own | The modal that scrolls the page behind it on a phone |
 | Two layers never stack | The dialog above the dialog nobody can dismiss |
 | If it must be shareable it is a route; if it is not a route, it is not shareable | The "copy link" that lands on the page behind |
-| On a phone it is a sheet, and the keyboard never covers the submit | The confirm button under the keyboard |
+| The phone frame is what a phone gets, and the keyboard never covers the submit | The confirm button under the keyboard |
 | Closing with unsaved input asks first | The form closed by a stray backdrop tap |
 
 ## A map

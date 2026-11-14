@@ -19,7 +19,6 @@ const ROLE_AGENTS = [
   'Analytics scout',
   'A11y walker',
   'Perf scout',
-  'Arabic copy',
   'SEO scout',
   'JS hardener',
   'Security scout',

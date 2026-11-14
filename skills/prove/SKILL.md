@@ -132,8 +132,9 @@ The order is the whole point. i18n moves hard-coded text into keys, which rewrit
 the markup a spec would have pinned — run it after stage 3 and the specs get
 written twice, the second time by you.
 
-- It asks you to check the Arabic wording. That is a real stop: stage 3 writes its
-  locale assertions against what you approve here.
+- Where the design gave no copy for a string, it comes back with that list and
+  stops. That is a real stop and not a formality: the words belong to whoever owns
+  the copy, and stage 3 writes its locale assertions against whatever lands here.
 - Nothing hard-coded: ⏭️ with its own line, and the 🌍 badge.
 
 ## 3. Tests

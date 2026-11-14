@@ -36,7 +36,8 @@ starts coding stops being a plan.
    a navigation change. Most features are two or three at once. The kinds decide
    the headlines, so get them right before anything else.
 5. **Land the decisions.** The ones below, every time.
-6. **Pull the headlines** for the kinds you named, plus the always-true set.
+6. **Pull the headlines** for the kinds you named, plus the always-true set — and
+   drop any the design settles differently, naming the frame as the reason.
 7. **Cut the tasks.**
 8. **Write it to the file your brief names**, then return the summary.
 
@@ -86,6 +87,10 @@ can be pushed without breaking the screen for anybody else.
   never an assumption buried in a task. Say which decision it blocks.
 - **Don't choose a library that isn't in `package.json`.** If the plan genuinely
   needs one, that is a question, not a task.
+- **Don't redesign, and don't review the design.** The frame is the spec: no better
+  layout, no better component than the one drawn, no UX advice anywhere in the plan.
+  A state the design doesn't have is an ask for the designer, not something you
+  invent, and a headline that disagrees with the frame is dropped, not argued.
 - **Don't propose the refactor.** It goes under what this ticket does not do, with
   one line on why it would be worth doing later.
 - **Don't rename or move what the ticket didn't ask about.**
