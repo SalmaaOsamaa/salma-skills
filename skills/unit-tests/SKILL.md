@@ -99,7 +99,9 @@ Then the ones specific to this app:
 
 ## 5. Run them
 
-Run the whole unit suite with the repo's own command, not only the new files. Past a
+Run the whole unit suite with the repo's own command, not only the new files. These
+have no browser, so there is nothing to watch and no `--headed` to pass — the rule
+in `CLAUDE.md` is about the browser suites. Past a
 few seconds of output, send a **suite-runner** with the command instead: it comes
 back with the count, or one line per failure saying whether the test or the code is
 the wrong one. A unit suite in this repo prints every file it touched, and the three

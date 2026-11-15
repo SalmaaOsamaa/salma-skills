@@ -288,7 +288,10 @@ Follow this repo. Look, in order:
 1. `playwright.config.*` — the projects, the `baseURL`, the locale and viewport
    setup already defined.
 2. The spec folder it points at: `e2e/`, `tests/`, `playwright/`, `src/__tests__/`.
-3. The `test`, `e2e` or `test:e2e` script in `package.json`.
+3. The `test`, `e2e` or `test:e2e` script in `package.json`. That script is the
+   command, and on this machine it always runs with `--headed --workers=1
+   --reporter=list` on the end: the user watches the browser do it. `CLAUDE.md`
+   has the rule, and it has the one exception, which is CI.
 
 Read the two newest specs in that folder. Their location, file naming, fixtures,
 helpers and setup win over anything below — match them and stop reading here.
@@ -314,8 +317,11 @@ playwright.config.ts               the projects from pass 7
 `property/` — so specs sit beside the ones for the same part of the app. The slug
 matches the branch, the way `docs-write` does.
 
-Whatever the config already carries, these four have to be in it:
+Whatever the config already carries, these five have to be in it:
 
+- **`headless: !!process.env.CI`** in `use` — the browser is visible on this
+  machine and headless only on a runner, so a forgotten `--headed` can't hide a run
+  from the user. `CLAUDE.md` has the rule; this line is what enforces it.
 - **Projects** — one per combination chosen in pass 7, each pinning its locale and
   viewport. `baseURL` from the config, or a preview URL in `$ARGUMENTS`.
 - **`storageState`** — guest and signed-in as project settings, not a sign-in
@@ -401,10 +407,16 @@ between them, a different viewport on the second, and every context closed.
 
 ## 6. Run them
 
-Send a **suite-runner** with the repo's own command and a dump path. Playwright
+Send a **suite-runner** with the repo's own command and a dump path. The command in
+that brief ends with `--headed --workers=1 --reporter=list`, so the window opens on
+the user's screen and the specs run one at a time in front of them. Playwright
 prints hundreds of lines whether it passes or fails, and none of them belong in the
 window. It comes back with the count, or with one line per failure saying whether
 the test or the app is the wrong one. Then act on that, exactly, by the rules below.
+
+The report is not the evidence here — the run was watched. What the agent returns is
+the part nobody can read off a screen going past: which of the test and the app is
+wrong.
 
 - **Per PR**: `--grep @critical` across all projects. **Nightly**: the full suite,
   `--shard=1/4` in CI so the wall clock stays reasonable. Say which of the two this

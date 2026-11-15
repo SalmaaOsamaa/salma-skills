@@ -38,6 +38,8 @@ under `/en`.
 For each load, with the Playwright MCP:
 
 1. `browser_resize`, `browser_navigate`, then `browser_wait_for` the page to settle.
+   The window is visible while you do it — that is the rule in `CLAUDE.md`. A
+   headless MCP browser is a `blocked`, not a quieter run: say so and stop.
 2. `browser_take_screenshot`, saved as `<page>-<lang>-<device>.png` in a folder for
    this run.
 3. `browser_console_messages`: count the errors. Ignore warnings.

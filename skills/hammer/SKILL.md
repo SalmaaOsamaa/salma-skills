@@ -334,9 +334,11 @@ The rules for these files, on top of `/write-tests` stage 5:
 
 ## 8. Run, and keep running
 
-Send a **suite-runner** with the repo's own command and a dump path. It comes back
-with the count, or one line per failure saying whether the test or the app is the
-wrong one.
+Send a **suite-runner** with the repo's own command and a dump path, and with
+`--headed --workers=1 --reporter=list` on the end — the abuse cases are the ones
+worth watching, because a double-click or a cut network is a thing you see happen
+before you read about it. It comes back with the count, or one line per failure
+saying whether the test or the app is the wrong one.
 
 - 🔴 because the app is wrong: it stays 🔴. Name the case, the catalogue number and
   the oracle it broke, and offer `/regress` — which writes the test first, fixes the

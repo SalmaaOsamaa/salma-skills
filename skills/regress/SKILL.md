@@ -45,7 +45,7 @@ the symptom is the most any single bug needs.
 
 ## 3. Write it failing
 
-Write the test. Run it. Read the failure.
+Write the test. Run it headed, and watch it fail. Read the failure.
 
 - **It fails on the mechanism**: the right failure. The message names the wrong
   value, or the state that isn't on screen. Carry on.

@@ -28,7 +28,9 @@ everything.
 | With one worker, then with the default | Only parallel fails — shared state or a shared fixture |
 | In a different order, or after the test that precedes it in CI | Order dependence |
 
-   Playwright: `--repeat-each=20`, `--workers=1`, `--grep`. Record the rate as a
+   Playwright: `--repeat-each=20`, `--workers=1`, `--grep`, and `--headed` like
+   everything else — twenty windows in a row is the price of seeing the one that
+   breaks. Record the rate as a
    fraction, every time: `7/20`.
 3. **Name the class.** One of five, and say which:
    - **shared state** — a record, a storage key, a user account or a server row two

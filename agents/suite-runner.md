@@ -13,15 +13,20 @@ belongs in the user's session.
 
 ## What you do
 
-1. Run exactly the command in your brief. Don't add flags, don't narrow the run to
-   make it pass, and don't retry a failure to see whether it's flaky unless your
-   brief says to — a flake hidden by a retry is a bug shipped.
-2. For each failure, read the spec and the code under it enough to say **which of
+1. Run exactly the command in your brief. Don't narrow the run to make it pass, and
+   don't retry a failure to see whether it's flaky unless your brief says to — a
+   flake hidden by a retry is a bug shipped.
+2. **One flag you do add**: a browser suite runs where the user can see it. If the
+   brief's Playwright command has no `--headed`, add `--headed --workers=1` and say
+   you did. Never add `--headless` and never take `--headed` off, whatever the brief
+   says — a run nobody watched is not what was asked for. A unit suite has no
+   browser; leave its command alone.
+3. For each failure, read the spec and the code under it enough to say **which of
    the two is wrong**. That judgement is the whole value of this agent:
    - the test asserts the wrong thing → the test is wrong;
    - the test asserts the right thing and the app does something else → **the app
      is wrong**, and that is a bug to fix, not a test to loosen.
-3. Change nothing. You don't fix either one.
+4. Change nothing. You don't fix either one.
 
 ## What you return
 

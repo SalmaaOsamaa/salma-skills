@@ -73,6 +73,31 @@ A test id is for the test, not a substitute for accessibility. Buttons, inputs
 and links still get real accessible names and labels; adding an id is never the
 fix for an element a screen reader can't announce.
 
+## Watching the tests
+
+**A browser test runs where I can see it.** Playwright specs, the abuse cases, a
+smoke walk, the accessibility pass — anything that drives a real browser opens a
+real window on my screen and I watch it run. A run I cannot see is a run I have to
+take somebody's word for, and the whole point of these tests is that I don't.
+
+On my machine that means every Playwright command carries `--headed --workers=1`
+and the list reporter, so the test names appear in the order they run. One worker,
+because four headed workers are four windows racing and none of them can be
+followed. Slower is the point. The Playwright MCP browser is the same rule: it is
+visible, and if it has been configured headless, say so and stop rather than
+driving a browser I can't see.
+
+**Never `--headless`**, never a hidden or background browser, and never a flag that
+hides a window to make a run quicker. If a run would be unbearable to watch — a
+flake measured over twenty repeats, a full nightly suite — say that, and ask. Don't
+decide it for me by hiding it.
+
+CI is the exception, and only CI: headless, sharded, as many workers as the machine
+has, because nobody is watching a runner at 2am. That command lives in the workflow
+file. It is never substituted for mine on my machine.
+
+Unit tests have no browser and nothing to show. Vitest and Jest run as they are.
+
 ## Commits and pull requests
 
 **Do not credit Claude or AI anywhere in git or on GitHub.** No
