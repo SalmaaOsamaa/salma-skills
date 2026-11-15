@@ -8,6 +8,10 @@ description: Review your own branch the way Claude would, before the PR goes up,
 Take a good look at your own changes before anyone else does, the way Claude would
 review them.
 
+Your own branch only. Somebody else's pull request is `/review`, which verifies
+every finding before it is allowed to be a comment and posts nothing without being
+told to.
+
 ## 1. Gather the changes
 
 1. Base: the PR's base when a PR exists (`gh pr view --json baseRefName`), else

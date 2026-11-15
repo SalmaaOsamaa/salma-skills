@@ -26,6 +26,7 @@ const ROLE_AGENTS = [
   'Dep auditor',
   'Git archaeologist',
   'Doc syncer',
+  'Finding verifier',
 ];
 
 const LINE_CEILING = Number(process.env.CLAUDE_REPORT_CEILING) || 24;

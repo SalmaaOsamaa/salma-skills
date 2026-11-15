@@ -31,6 +31,9 @@ catch bugs don't depend on anyone remembering them.
 /done               branch-name → gate → commit-message → pr-description
                     → check-review → smoke → update-ticket
                     checks green, PR up, Gemini answered, preview walked, Jira told
+
+/review 412         somebody else's PR — read cold, every finding verified,
+                    the preview walked, the comments handed to you to post
 ```
 
 `/prove` sizes itself from the diff and skips what doesn't apply, so a copy change
@@ -143,7 +146,8 @@ documented, inferred or unknown, `doc-syncer` finds the lines where the docs now
 `js-hardener` is the one that edits most — it finds the fifteen ways the code throws
 and fixes them at the boundary rather than putting `?.` on every dot —
 `spec-writer` writes one spec file, `suite-runner` runs a suite and says which of
-the test or the app is wrong, `cold-reviewer` reviews one dimension of a branch.
+the test or the app is wrong, `cold-reviewer` reviews one dimension of a branch,
+`finding-verifier` takes one claim and tries to break it.
 Their tools are cut to the job — a scout can't edit, and the matcher has nothing but
 `Read` — and each one returns a table of at most twenty lines with `path:line`
 references instead of the code. A full `/prove` is about a dozen of them. None of
