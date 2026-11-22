@@ -1,0 +1,167 @@
+---
+name: vv
+description: Produce a V&V (Verification & Validation) video for a ticket — make sure the specs and the journey exist, prove them green, then film them on the preview with spotlight highlights on every AC, and hand back the MP4. Chains write-tests → journey → record so none of the prerequisites are forgotten. Use when the user asks for a V&V video, a verification video, a validation video, proof-of-ticket, or "verify and film this ticket".
+argument-hint: "<ticket key> [preview URL or PR number]"
+---
+
+# V&V
+
+Produce a single video that proves a ticket meets its acceptance criteria, end to
+end: the specs that verify each AC, a guest journey that validates the feature in
+a realistic visit, and one MP4 that shows both — with a spotlight on every element
+being proved.
+
+Verification is "did we build it right": each AC has a spec, and the spec passes.
+Validation is "did we build the right thing": a real guest's visit that uses the
+feature the way nobody writes a test for. The video is the evidence of both.
+
+```text
+[check]       specs exist, journey exists, preview is live and built from HEAD
+[verify]      every spec green on the preview, headed, watched
+[validate]    the journey green on the preview, headed, watched
+[film]        record Part 1 + Part 2 with spotlight, stitch, hand off
+```
+
+## 1. Read the ticket
+
+- **Ticket key**: `$ARGUMENTS`, else the branch name, found the way the
+  update-ticket skill does.
+- Read the ticket with the Atlassian MCP `getJiraIssue`, cloudId
+  `gathern.atlassian.net`: its description, acceptance criteria, parent and
+  subtasks.
+- Read `.claude/ledger/<KEY>.md` for the plan, `decided`, `open`, and which
+  stages have already cleared.
+
+## 2. Check the specs
+
+The specs are the verification half — each AC traced to a scenario. Look for the
+coverage note `docs/test-cases/<KEY>-<slug>.md` and the spec files it names.
+
+- **Coverage note exists and spec files exist**: carry on.
+- **Missing**: say so once — `/write-tests` or `/prove` writes them. Stop.
+  The video can't prove ACs that have no specs behind them.
+
+Check that every spec file has:
+- `test.beforeEach(({ page }) => showRecordingCursor(page))` — the cursor.
+- `test.afterEach(({ page }) => holdCaseResult(page))` — the 10-second hold.
+- A `spotlight(locator)` call after the key assertion in each test — the 20%
+  dim with the proved element bright. Add where missing; it's a one-line change
+  per test, and it's a no-op outside a recording.
+- `test.skip` on viewport-specific tests that call `setViewportSize` for the
+  wrong project.
+
+Say what was added, since these are uncommitted test changes.
+
+## 3. Check the journey
+
+The journey is the validation half — a realistic visit with the feature woven in.
+Look for the 🧭 block in the ledger and the journey spec it names.
+
+- **🧭 block exists and says green twice**: carry on.
+- **🧭 block exists but says red or lists a bug**: stop — fix first.
+- **No 🧭 block**: say so once — `/journey` writes it. Stop.
+
+Check that the journey spec randomises its choices (filters, drag direction,
+stay selection) so each recording looks different.
+
+## 4. Check the preview
+
+- The preview URL: in `$ARGUMENTS`, or the `[Preview](https://...)` link in the
+  PR's `vercel[bot]` comment, found the way the update-ticket skill does.
+- **Built from `HEAD`**: the preview deployment for `git rev-parse HEAD` is
+  `success`. Built from an older commit: say which, and stop.
+- **Specs as pushed**: `git status --porcelain` on the spec folder and the
+  Playwright config shows nothing apart from the video line and the spotlight
+  additions from step 2. Anything else: say so. The changes from step 2 are
+  expected and do not need a push since they are recording-only no-ops.
+
+## 5. Verify — run the cases
+
+Run the Part 2 specs on the preview, headed, watched, with video on:
+
+```bash
+E2E_BASE_URL=<preview> E2E_VIDEO=on E2E_LOCALE=ar \
+PLAYWRIGHT_JSON_OUTPUT_FILE=.claude/ledger/<KEY>/record/scenarios.json \
+yarn e2e <spec files from the coverage note> \
+  --project=mobile-chrome --project=desktop-chrome \
+  --output=.claude/ledger/<KEY>/record/scenarios --retries=0 \
+  --headed --workers=1 --reporter=list,json
+```
+
+Send a **suite-runner** with the command. All green: carry on. Any red: stop —
+say which AC failed and whether the test or the app is wrong. Nothing gets
+filmed.
+
+## 6. Validate — run the journey
+
+Run the journey spec on the preview, headed, watched, with video on:
+
+```bash
+E2E_BASE_URL=<preview> E2E_VIDEO=on E2E_LOCALE=ar \
+PLAYWRIGHT_JSON_OUTPUT_FILE=.claude/ledger/<KEY>/record/journey.json \
+yarn e2e <journey spec> \
+  --project=mobile-chrome --project=desktop-chrome \
+  --output=.claude/ledger/<KEY>/record/journey --retries=0 \
+  --headed --workers=1 --reporter=list,json
+```
+
+Send a **suite-runner** with the command. All green: carry on. Any red: stop —
+say which step broke. Nothing gets filmed.
+
+## 7. Film — stitch the video
+
+Write `.claude/ledger/<KEY>/record/plan.json` if the journey skill hasn't
+already. Then dry-run the stitch, check every list is empty, and stitch for
+real:
+
+```bash
+node ~/.claude/skills/record/stitch.mjs \
+  --journey .claude/ledger/<KEY>/record/journey.json \
+  --report .claude/ledger/<KEY>/record/scenarios.json \
+  --plan .claude/ledger/<KEY>/record/plan.json \
+  --heading "<KEY> · <branch slug as words>" \
+  --commit <short sha> \
+  --out .claude/ledger/<KEY>/record/<KEY>-<short sha>.mp4
+```
+
+The slides sit on a darkened screenshot from the journey. The clips show the
+cursor on every tap and the spotlight on every proved element, with 10 seconds
+of hold after each Part 2 case.
+
+## 8. Hand off
+
+Append the 🎬 block to `.claude/ledger/<KEY>.md`. The **ledger** skill has the
+format.
+
+Run on its own: offer `/update-ticket` to post the video on Jira.
+Run from `/done`: stage 8 picks it up.
+
+## Output
+
+One header line:
+
+```text
+🔬 V&V · GG-855 · verified 9 ACs · validated 1 journey · 6m 40s · 2.4 MB
+```
+
+Then a two-part table:
+
+**Verification** — each AC and its status:
+
+| AC | Scenario | 📱 | 🖥️ | Spotlight |
+| --- | --- | --- | --- | --- |
+| AC1 | a granted guest sees the marker on open | 🟢 | 🟢 | marker |
+| AC3 | a refused press never reads as a failed search | 🟢 | 🟢 | toast |
+
+**Validation** — the journey:
+
+| # | The guest… | 📱 | 🖥️ |
+| --- | --- | --- | --- |
+| 1 | opens the map of Riyadh | 🟢 | 🟢 |
+
+Then the video path, the manual rows, the gaps, and the closing-card items.
+
+End with one bold line:
+
+**🔬 Nine criteria verified, one evening validated, all on tape.** or
+**🔴 AC4 failed on the preview. Fix first — nothing filmed.**

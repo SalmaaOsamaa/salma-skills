@@ -25,12 +25,14 @@ catch bugs don't depend on anyone remembering them.
    [build it]
 /figma-digester 3   the match loop — screenshot, judge, fix, round again
       ↓             the screen matches the frame, or you get asked why not
-/prove              impact → i18n → write-tests → unit-tests → hammer → fit → selfie
+/prove              impact → i18n → write-tests → unit-tests → hammer → journey
+                    → fit → selfie
       ↓             blast radius, both languages, the specs, the abuse,
-      ↓             a cold read
+      ↓             a real guest's visit, a cold read
 /done               branch-name → gate → commit-message → pr-description
-                    → check-review → smoke → update-ticket
-                    checks green, PR up, Gemini answered, preview walked, Jira told
+                    → check-review → smoke → record → update-ticket
+                    checks green, PR up, Gemini answered, preview walked,
+                    scenarios filmed, Jira told with the video
 
 /review 412         somebody else's PR — read cold, every finding verified,
                     the preview walked, the comments handed to you to post
@@ -96,6 +98,30 @@ page that scrolls sideways — whether or not the scenario was about any of them
 `/write-tests` pass 5 carries the floor of ten; `/hammer` carries the rest, and
 `/regress` reads the same catalogue to find the siblings of a bug that escaped.
 
+Every scenario starts on a clean page, and no guest ever does. `/journey` writes the
+one test that doesn't: a real visit — land, search, pick dates, a filter, open a stay
+and close it, come back — with the ticket's moments happening inside it, or for a
+bug, the reporter's path with the moment it used to break now asserting it doesn't.
+It runs at a person's pace with a one-line caption bar when filmed, and at full speed
+on every PR. Everything the visit can't reach is sorted into categories — 🔐
+permissions, 📶 network, 👤 session, ↩️ interruptions, 🌐 language, 📱 device, 📭
+data, 🧪 experiments, 👆 repeats — and a case only makes the list when it traces back
+to the ticket. It runs inside `/prove`, after hammer, because the journey is code
+the PR has to carry.
+
+Once the preview is live, `/record` films it, in Arabic and right to left, with a
+pointer cursor gliding to every tap: Part 1 is the journey, Part 2 the cases by
+category, each after a card saying in plain words what it sets up and checks, and a
+closing card lists what passed but can't be seen on screen. Every card is a slide
+over a darkened screenshot of the page the video is about.
+`stitch.mjs` joins it into one MP4 and `/update-ticket` plays it inside the same
+comment as the links. It films green runs only — a red journey or case on the
+preview stops `/done` before Jira, because that is a bug to fix, not a video to
+post — and a recording of an older commit never goes up either. It needs two
+ffmpegs, once per machine:
+the system one for the stitching (`winget install Gyan.FFmpeg`) and Playwright's own
+for the filming (`yarn playwright install ffmpeg` in the app repo).
+
 Designs here are drawn in one direction and shipped in two. `/mirror` takes the
 direction that exists and makes the other explicit — it restates every frame with
 no left and no right in it, names what must never flip, and then proves the built
@@ -103,6 +129,12 @@ pair differs exactly where the rules say and nowhere else. Its `rules.md` is the
 one place that says whether a chevron mirrors and a phone number doesn't, and
 `/i18n`, the match loop and `CLAUDE.md` all point at it rather than each keeping a
 shorter, slightly different version.
+
+`/vv` is the shortcut when all you want is the video: it checks the specs and the
+journey exist, runs both green on the preview, and stitches the MP4 — verification
+(each AC has a spec that passes, with a spotlight on the proof) and validation (a
+real guest's visit with the feature in the middle). It chains the work of
+`/write-tests`, `/journey` and `/record` and stops if any prerequisite is missing.
 
 Outside the lifecycle: `/repro` → `/regress` for a bug that escaped, `/release` for
 staging to main, `/rebase-prs` for conflicted PRs, `/standup` for the morning,

@@ -317,7 +317,7 @@ playwright.config.ts               the projects from pass 7
 `property/` — so specs sit beside the ones for the same part of the app. The slug
 matches the branch, the way `docs-write` does.
 
-Whatever the config already carries, these five have to be in it:
+Whatever the config already carries, these six have to be in it:
 
 - **`headless: !!process.env.CI`** in `use` — the browser is visible on this
   machine and headless only on a runner, so a forgotten `--headed` can't hide a run
@@ -330,6 +330,9 @@ Whatever the config already carries, these five have to be in it:
   trace is what makes that a finding instead of a guess.
 - **Per-project snapshot baselines** — Playwright scopes them by project already,
   so an Arabic mobile baseline never gets compared against English desktop.
+- **`video: process.env.E2E_VIDEO ? 'on' : 'off'`** in `use` — off for every run
+  except `/record`'s, which sets `E2E_VIDEO` to film these specs on the preview for
+  the ticket. Playwright has no `--video` flag, so the switch has to live here.
 
 ## 5. Write the specs
 
@@ -353,7 +356,17 @@ Then the rules, for them and for you:
 
 - `test.describe` per acceptance criterion, one `test` per scenario from stage 3.
   The projects supply the locale and the viewport — a test body never mentions
-  either unless that scenario is specifically about one.
+  either unless that scenario is specifically about one. Where the repo picks the
+  locale in the URL instead, a scenario that isn't about a language takes
+  `sceneLocale` from the support helpers — English unless `E2E_LOCALE` says
+  otherwise — so `/record` can film it in Arabic without touching the test.
+- A test that calls `setViewportSize` to a desktop size must
+  `test.skip(testInfo.project.name === 'mobile-chrome', 'desktop-only layout')`,
+  and one that sets a phone size must skip on `desktop-chrome`. Otherwise the
+  video shows a desktop layout inside a phone canvas.
+- Every spec file opens with `test.beforeEach(({ page }) => showRecordingCursor(page))`
+  from `e2e/support/narration.ts`. It does nothing unless a recording is running,
+  and when one is, the clip shows where each tap landed.
 - The test title is the scenario: what it does and what should happen. It is the
   only explanation the file gets — no comments, in these files least of all.
 - Selectors in order: `getByRole` with an accessible name, then `getByLabel`, then
@@ -400,6 +413,10 @@ them will write thirty scenarios in a trench coat:
 - **A long timeout is correct here.** `test.setTimeout(90_000)` on an eight-step
   flow is not a smell and must not be "fixed" by splitting the test. Say so in the
   note.
+- **None of these is the filmed one.** The visit QA watches is `/journey`'s
+  `<KEY>-guest-journey.spec.ts` — a realistic visit with the ticket inside it — not
+  the spine and not the `-journeys` file. The spine proves the steps join up; the
+  guest journey proves they hold up in the middle of real use.
 
 A journey file adds the handover: two contexts in one test, `storageState` carried
 between them, a different viewport on the second, and every context closed.

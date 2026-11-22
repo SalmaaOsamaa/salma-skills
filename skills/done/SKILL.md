@@ -1,6 +1,6 @@
 ---
 name: done
-description: Ship the current work end to end — branch, run the repo's checks, commit, push, open the PR, wait for the Gemini review, check it, wait for the Vercel preview, then comment on the Jira ticket. Built on the branch-name, gate, commit-message, pr-description, check-review and update-ticket skills.
+description: Ship the current work end to end — branch, run the repo's checks, commit, push, open the PR, wait for the Gemini review, check it, wait for the Vercel preview, record the ticket's scenarios on it, then comment on the Jira ticket with the links and the video. Built on the branch-name, gate, commit-message, pr-description, check-review, record and update-ticket skills.
 disable-model-invocation: true
 argument-hint: "[ticket ID] [what the work does]"
 ---
@@ -20,19 +20,19 @@ commit, the PR, a review reply or Jira.
 Start with one line:
 
 ```text
-🚀 /done · GG-732 · 8 stages to clear
+🚀 /done · GG-732 · 9 stages to clear
 ```
 
 After each stage, and when a wait starts, print one progress line and nothing
 around it:
 
 ```text
-🟩🟩🟩🟩🟨⬜⬜⬜  5/8 🤖 Waiting for Gemini to read your code…
+🟩🟩🟩🟩🟨⬜⬜⬜⬜  5/9 🤖 Waiting for Gemini to read your code…
 ```
 
 🟩 cleared, 🟨 in progress, ⬜ to do, ⏭️ skipped, 🟥 failed. When check-review
 stops for the go-ahead, say so:
-`🟩🟩🟩🟩🟩🟨⬜⬜  6/8 🔍 Your move: approve the plan above`
+`🟩🟩🟩🟩🟩🟨⬜⬜⬜  6/9 🔍 Your move: approve the plan above`
 
 | # | Stage | Cleared |
 | --- | --- | --- |
@@ -43,7 +43,8 @@ stops for the go-ahead, say so:
 | 5 | 🤖 Gemini | Gemini has spoken |
 | 6 | 🔍 Review | Review checked |
 | 7 | 🌐 Preview | Preview is live |
-| 8 | 🎫 Jira | Ticket updated |
+| 8 | 🎬 Record | Scenarios on tape |
+| 9 | 🎫 Jira | Ticket updated |
 
 Badges, when earned:
 
@@ -54,6 +55,8 @@ Badges, when earned:
 - 🆕 **Opening move**: the ticket got "This ticket is ready to be tested."
 - 🔁 **Round two**: the ticket got "The required changes have been deployed…"
 - 💨 **Smoke-tested**: the smoke test ran and came back clean.
+- 🎬 **On tape**: the journey and every case passed on the preview, and the video
+  went on the ticket.
 
 ## 1. Branch
 
@@ -145,7 +148,7 @@ echo "$state"
   before Jira.
 
 Once the preview is live, ask once:
-`🟩🟩🟩🟩🟩🟩🟩⬜  7/8 💨 Smoke test the preview before Jira? (yes / no)`
+`🟩🟩🟩🟩🟩🟩🟨⬜⬜  7/9 💨 Smoke test the preview before Jira? (yes / no)`
 
 - **Yes**: run the **smoke** skill on it, over the routes the ledger's 🎯 block
   named and the manual rows its 🧪 block left — that list was built by `/prove` and
@@ -156,10 +159,30 @@ Once the preview is live, ask once:
 Then add the preview line to the PR's checklist, as the **pr-description** skill
 describes.
 
-## 8. Update the ticket
+## 8. Record
 
-Run the **update-ticket** skill. No ticket ID, or the ticket already has this PR's
-links: mark the stage ⏭️ skipped and say why.
+Run the **record** skill on the preview. It films the guest journey `/prove` wrote,
+then the cases a normal visit can't show, on mobile and desktop, in a window you
+watch, and leaves the video in the ledger's 🎬 block for the next stage. Don't ask
+first — this stage is why the preview was waited for.
+
+- No 🧭 block in the ledger: mark it ⏭️, say
+  `no journey for <KEY> — /journey writes it, then push`, and carry on. The ticket
+  gets the links without a video.
+- ffmpeg isn't installed: ⏭️, with the install line record printed.
+- **Anything goes red on the preview: 🟥, and the quest stops here, before Jira.**
+  A red journey or case on the build QA is about to get is a bug handed to QA, not
+  a video to post. Show it, offer `/repro` and `/regress`, and say that `/done`
+  picks up right here once the fix is pushed and the new preview is live.
+
+Print the wait line while it runs, since it takes minutes:
+`🟩🟩🟩🟩🟩🟩🟩🟨⬜  8/9 🎬 Filming the journey and 9 cases on mobile and desktop…`
+
+## 9. Update the ticket
+
+Run the **update-ticket** skill. It picks the recording up from the ledger. No
+ticket ID, or the ticket already has this PR's links and there is no newer
+recording: mark the stage ⏭️ skipped and say why.
 
 ## Final card
 
@@ -168,7 +191,7 @@ End with the scoreboard:
 ```markdown
 ### 🏆 Quest complete · GG-732
 
-🟩🟩🟩🟩🟩🟩🟩🟩
+🟩🟩🟩🟩🟩🟩🟩🟩🟩
 
 | | Stage | Result |
 | --- | --- | --- |
@@ -179,9 +202,10 @@ End with the scoreboard:
 | 🤖 | Gemini | 3 comments |
 | 🔍 | Review | 2 fixed · 1 declined |
 | 🌐 | Preview | [Open preview](<preview-url>) |
-| 🎫 | Jira | Posted on GG-732 |
+| 🎬 | Record | journey + 9 cases · 6m 40s |
+| 🎫 | Jira | Posted on GG-732 with the recording |
 
-🏅 🛡️ Bouncer · 🔁 Round two
+🏅 🛡️ Bouncer · 🔁 Round two · 🎬 On tape
 ```
 
 When the smoke test ran, add a `💨 | Smoke | <result>` row after Preview.

@@ -128,7 +128,8 @@ list for me. It does not fall back to Jira.
 
 The one thing that does go on a ticket is its status: moving it through the
 board, taking it, and the comment with the PR and preview links once the work
-is up. Those are updates, not questions, and `/update-ticket` owns them.
+is up, with the recording of its scenarios when `/record` made one. Those are
+updates, not questions, and `/update-ticket` owns them.
 
 ## The design
 

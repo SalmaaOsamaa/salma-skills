@@ -1,6 +1,6 @@
 ---
 name: prove
-description: Prove the work between building it and shipping it — map the blast radius, move the hard-coded text into both languages, test it at the cheapest level that proves it, beat on it until something gives, check what no test sees — a keyboard, a slow phone, a crawler, a stale cache — then read it cold in a fresh agent. The middle of the quest /kickoff opens and /done finishes. Built on the impact, i18n, write-tests, unit-tests, hammer and selfie skills.
+description: Prove the work between building it and shipping it — map the blast radius, move the hard-coded text into both languages, test it at the cheapest level that proves it, beat on it until something gives, walk it as a real guest would, check what no test sees — a keyboard, a slow phone, a crawler, a stale cache — then read it cold in a fresh agent. The middle of the quest /kickoff opens and /done finishes. Built on the impact, i18n, write-tests, unit-tests, hammer, journey and selfie skills.
 disable-model-invocation: true
 argument-hint: "[ticket key] [one stage, like impact]"
 ---
@@ -25,13 +25,13 @@ a commit, a PR or Jira.
 Start with one line:
 
 ```text
-🛡️ /prove · GG-822 · 6 stages to clear
+🛡️ /prove · GG-822 · 7 stages to clear
 ```
 
 After each stage, and when one waits on the user, one progress line:
 
 ```text
-🟩🟩🟨⬜⬜⬜  3/6 🧪 Writing the specs…
+🟩🟩🟨⬜⬜⬜⬜  3/7 🧪 Writing the specs…
 ```
 
 🟩 cleared, 🟨 in progress, ⬜ to do, ⏭️ skipped, 🟥 stopped.
@@ -42,8 +42,9 @@ After each stage, and when one waits on the user, one progress line:
 | 2 | 🌍 Copy | Both languages |
 | 3 | 🧪 Tests | Scenarios proved |
 | 4 | 🔨 Hammer | Nothing gave |
-| 5 | 🩺 Fit | Sound at the edges |
-| 6 | 🤳 Selfie | Read cold |
+| 5 | 🧭 Journey | A real visit, green |
+| 6 | 🩺 Fit | Sound at the edges |
+| 7 | 🤳 Selfie | Read cold |
 
 Badges, when earned:
 
@@ -52,6 +53,8 @@ Badges, when earned:
 - 🔬 **Cheapskate**: more than half the scenarios proved without a browser.
 - 🧪 **Thorough**: past 30 scenarios executed.
 - 🔨 **Unbreakable**: the whole abuse floor held, first run.
+- 🧭 **Real visit**: the journey went green twice on its first try, on both
+  viewports.
 - 🐛 **Exterminator**: hammer found a bug a user could hit, and it is fixed.
 - 🩺 **Sound**: fit found nothing a keyboard, a slow phone, a crawler or a stale
   cache could trip over.
@@ -60,7 +63,7 @@ Badges, when earned:
 
 ## How the run holds together
 
-Six stages reading diffs, locale files, a Figma node, a test suite and a live
+Seven stages reading diffs, locale files, a Figma node, a test suite and a live
 browser will fill a window before the specs are written — and then compaction throws out the 🔴 list
 along with the trace it can't tell apart. So the run is built the other way around.
 
@@ -81,23 +84,23 @@ asks as possible, and every answer goes under `decided` so the next stage doesn'
 ask it again. Four scouts asking the same thing is one question.
 
 Say the agent count on the board as a stage runs, so a quiet two minutes reads as
-work rather than a hang: `🟩🟩🟨⬜⬜⬜ 3/6 🧪 4 writers on 4 spec files…`.
+work rather than a hang: `🟩🟩🟨⬜⬜⬜⬜ 3/7 🧪 4 writers on 4 spec files…`.
 
 ## 0. Size the run
 
 Read the change before running anything — `git diff origin/staging...HEAD --stat`
 plus `git status --porcelain` — and decide which stages apply. A stage that doesn't
 is ⏭️ with one line saying why, not a stage run for the look of it. This is the
-judgement the skill is for: six stages on a copy change teaches you to stop
+judgement the skill is for: seven stages on a copy change teaches you to stop
 running it.
 
 | What changed | What runs |
 | --- | --- |
-| A shared component, a hook, a provider, a layout, a locale file | all six |
+| A shared component, a hook, a provider, a layout, a locale file | all seven |
 | One page, imported nowhere else | ⏭️ impact, then the rest |
-| Pure logic — a util, a mapper, a reducer, no markup | ⏭️ impact, ⏭️ copy, ⏭️ hammer, ⏭️ fit, unit only at stage 3 |
-| Copy or a locale key alone | ⏭️ impact, ⏭️ hammer, ⏭️ fit, the locale test at stage 3, then selfie |
-| Anything with a control that writes to the server | all six, stage 4 in full, and cache-scout is not optional |
+| Pure logic — a util, a mapper, a reducer, no markup | ⏭️ impact, ⏭️ copy, ⏭️ hammer, ⏭️ journey, ⏭️ fit, unit only at stage 3 |
+| Copy or a locale key alone | ⏭️ impact, ⏭️ hammer, ⏭️ journey, ⏭️ fit, the locale test at stage 3, then selfie |
+| Anything with a control that writes to the server | all seven, stage 4 in full, and cache-scout is not optional |
 | Config, types, a build file, someone else's test | say the build is the whole check, and stop |
 
 A single stage name in `$ARGUMENTS` runs that one and nothing else. The ticket key
@@ -214,7 +217,32 @@ Its findings split the same way a failing criterion does:
 pass 5 already ran inside stage 3 — the floor is never skipped, the full run is
 earned.
 
-## 5. Fit
+## 5. Journey
+
+Stages 3 and 4 tested the feature one condition at a time, each from a clean page.
+A guest never arrives on a clean page. Run the **journey** skill to write one real
+visit — a search, a filter, a stay opened and closed — with the ticket's moments
+inside it, and prove it green twice on both viewports.
+
+It comes after hammer because it should walk a feature that has already held, and
+before fit and selfie because the journey is code the cold read should see. It is
+also the first part of the video `/done` films on the preview, so it has to be in
+the branch before the push.
+
+It is given the coverage note and hammer's cases, so it can sort everything the
+visit doesn't reach into Part 2's categories without re-reading the ticket's whole
+history.
+
+- A step that fails because the app is wrong is 🟥 and the quest stops here, same as
+  stages 3 and 4. It is usually the most valuable red in the run, because it is the
+  one no clean-page scenario could produce — `/regress` fixes it with the journey
+  still proving it.
+- The gaps it lists — a promise in the ticket with no spec — go back to stage 3 or
+  4, or to you if the promise itself is unclear.
+
+⏭️ only on what stage 0 sized out: nothing a guest sees, nothing to walk.
+
+## 6. Fit
 
 Four things are true of code that works and wrong anyway: a keyboard cannot drive
 it, it costs a quarter of a megabyte, nobody can find the page, and it shows data
@@ -250,20 +278,21 @@ means perf reports its counted half and says the delta is unmeasured.
 Everything found here is a finding, not a fix. Fixing is the next stage's question
 or yours — except the crashes, which is what the hardener is for.
 
-## 6. Selfie
+## 7. Selfie
 
 Run the **selfie** skill last, so the fresh agent reads the specs as part of the
 change rather than as the thing the change is measured by.
 
-It asks which findings to fix. Anything fixed here landed after stages 3 to 5 ran,
-so the suite is now stale: run it once more and say whether it still passes.
+It asks which findings to fix. Anything fixed here landed after stages 3 to 6 ran,
+so the suite is now stale: run it once more, the journey with it, and say whether
+it still passes.
 
 ## Final card
 
 ```markdown
 ### 🛡️ Proved · GG-822
 
-🟩🟩🟩🟩🟩🟩
+🟩🟩🟩🟩🟩🟩🟩
 
 | | Stage | Result |
 | --- | --- | --- |
@@ -271,6 +300,7 @@ so the suite is now stale: run it once more and say whether it still passes.
 | 🌍 | Copy | 3 strings moved · 1 RTL fix |
 | 🧪 | Tests | 17 scenarios · 31 flows · 5 journeys · 52 executed · 6 manual |
 | 🔨 | Hammer | 38 cases · 34 held · 3 🐛 · 1 ✋ |
+| 🧭 | Journey | 11 steps · green twice · 9 cases for Part 2 · 1 gap |
 | 🩺 | Fit | a11y 2 🔴 · perf +186 kB · seo 1 🔴 · cache 1 🔴 · 9 crashes hardened |
 | 🤳 | Selfie | 3 found · 2 fixed · 1 declined |
 
@@ -278,7 +308,7 @@ so the suite is now stale: run it once more and say whether it still passes.
 
 Covered: `docs/test-cases/GG-822-keep-map-view-while-browsing.md`
 Ledger: `.claude/ledger/GG-822.md` · 13 agents · 2 open
-To `/done`: smoke `/search`, `/property/[id]`, `/map`
+To `/done`: smoke `/search`, `/property/[id]`, `/map` · record the journey and 9 cases
 ```
 
 Badges on one line, or leave the line out. End with what `/done` needs so it doesn't
