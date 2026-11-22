@@ -115,6 +115,16 @@ Part 2 and the closing card are the same command with `scenarios.json`,
   key assertion, dimming the page at 20% and leaving the proved element bright.
   The spotlight stays during the 10-second hold, then `clearSpotlight(page)` in
   the `afterEach` removes it. QA sees exactly where to look.
+- **Badge every device action.** A test that presses back, reloads, goes
+  offline or any other browser/physical action uses the wrapper from
+  `narration.ts` instead of calling Playwright directly: `pressBack`,
+  `pressForward`, `pressReload`, `goOffline`, `goOnline`, `closeTab`,
+  `rotateDevice`, `clearStorage`. Each one flashes a small pill at bottom
+  centre ("Back", "Offline", …) at 55% opacity for two seconds so QA sees
+  what the test did. `showActionBadge(page, label)` handles custom labels.
+  Navigating actions (back, forward, reload) pause one second before firing
+  so the badge is readable; `closeTab` waits the full two seconds so the
+  badge is captured before the clip ends. All are no-ops outside a recording.
 - **`--headed --workers=1 --reporter=list`**, the rule in `CLAUDE.md`. The user
   watches the recording being made, and it's the same run the video shows.
 - **`--retries=0`**. A retry that passes films a clean clip of a flaky test, and

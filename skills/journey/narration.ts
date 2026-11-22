@@ -14,6 +14,10 @@ const CLOSING_PAUSE_MS = 2_500;
 const CASE_RESULT_PAUSE_MS = 10_000;
 const RECORDING_SLOW_MO_MS = 350;
 const KEYSTROKE_DELAY_MS = 120;
+const ACTION_BADGE_ID = 'e2e-action-badge';
+const ACTION_BADGE_OPACITY = 0.55;
+const ACTION_BADGE_DURATION_MS = 2_000;
+const ACTION_BADGE_PRE_NAV_MS = 1_000;
 
 const isRecording = (): boolean => Boolean(process.env.E2E_VIDEO);
 
@@ -299,5 +303,99 @@ export const clearSpotlight = async (page: Page): Promise<void> => {
     opacity: 0,
     padding: 0,
     radius: 0
+  });
+};
+
+const drawActionBadge = (
+  { id, label, opacity, durationMs }:
+  { id: string; label: string; opacity: number; durationMs: number }
+): void => {
+  const existing = document.getElementById(id);
+  if (existing) existing.remove();
+  const badge = document.createElement('div');
+  badge.id = id;
+  badge.dir = 'ltr';
+  badge.setAttribute('aria-hidden', 'true');
+  badge.textContent = label;
+  Object.assign(badge.style, {
+    position: 'fixed',
+    insetBlockEnd: '24px',
+    insetInlineStart: '50%',
+    transform: 'translateX(-50%)',
+    zIndex: '2147483647',
+    pointerEvents: 'none',
+    padding: '6px 16px',
+    borderRadius: '20px',
+    background: `rgba(11, 31, 58, ${opacity})`,
+    color: '#ffffff',
+    font: '600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif',
+    whiteSpace: 'nowrap'
+  });
+  document.documentElement.appendChild(badge);
+  badge.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, fill: 'forwards' });
+  setTimeout(() => {
+    const anim = badge.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+    anim.onfinish = () => badge.remove();
+  }, durationMs);
+};
+
+export const showActionBadge = async (page: Page, label: string): Promise<void> => {
+  if (!isRecording()) return;
+  await page.evaluate(drawActionBadge, {
+    id: ACTION_BADGE_ID,
+    label,
+    opacity: ACTION_BADGE_OPACITY,
+    durationMs: ACTION_BADGE_DURATION_MS
+  });
+};
+
+export const pressBack = async (page: Page): Promise<void> => {
+  await showActionBadge(page, 'Back');
+  await page.waitForTimeout(ACTION_BADGE_PRE_NAV_MS);
+  await page.goBack();
+};
+
+export const pressForward = async (page: Page): Promise<void> => {
+  await showActionBadge(page, 'Forward');
+  await page.waitForTimeout(ACTION_BADGE_PRE_NAV_MS);
+  await page.goForward();
+};
+
+export const pressReload = async (page: Page): Promise<void> => {
+  await showActionBadge(page, 'Reload');
+  await page.waitForTimeout(ACTION_BADGE_PRE_NAV_MS);
+  await page.reload();
+};
+
+export const goOffline = async (page: Page): Promise<void> => {
+  await showActionBadge(page, 'Offline');
+  await page.context().setOffline(true);
+};
+
+export const goOnline = async (page: Page): Promise<void> => {
+  await showActionBadge(page, 'Online');
+  await page.context().setOffline(false);
+};
+
+export const closeTab = async (page: Page): Promise<void> => {
+  await showActionBadge(page, 'Close tab');
+  await page.waitForTimeout(ACTION_BADGE_DURATION_MS);
+  await page.close();
+};
+
+export const rotateDevice = async (
+  page: Page,
+  viewport: { width: number; height: number }
+): Promise<void> => {
+  await showActionBadge(page, 'Rotate');
+  await page.setViewportSize(viewport);
+};
+
+export const clearStorage = async (page: Page): Promise<void> => {
+  await showActionBadge(page, 'Clear data');
+  await page.context().clearCookies();
+  await page.evaluate(() => {
+    try { localStorage.clear(); } catch {}
+    try { sessionStorage.clear(); } catch {}
   });
 };
