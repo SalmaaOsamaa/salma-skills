@@ -128,18 +128,21 @@ The slides sit on a darkened screenshot from the journey. The clips show the
 cursor on every tap and the spotlight on every proved element, with 10 seconds
 of hold after each Part 2 case.
 
-**The video is capped at 10 minutes by default** (`stitch.mjs --max-seconds`,
-default 600). The journey and every Part 2 case still run on both projects —
-proving the AC on both devices is never skipped — but only one project's
-footage is filmed, the first one passed to the run (mobile-chrome, by this
-repo's convention), except for a 📱 Device case, which keeps both because the
-viewport is the point. Every Part 2 clip plays only its last 10 seconds — the
-spotlight, the assertion, the hold — not the whole test. If cases still don't
-fit the cap, the lowest-priority ones (by category order) move to an "also
-proved, trimmed to fit" card instead of being filmed: they ran, they're green,
-they're just read rather than watched. Nothing in this step re-runs anything
-or hides a failure — it only decides what gets filmed once everything is
-already green.
+**Nothing gets dropped from the video to hit a length.** The journey and every
+Part 2 case still run on both projects — proving the AC on both devices is
+never skipped — but only one project's footage is filmed, the first one
+passed to the run (mobile-chrome, by this repo's convention), except for a
+📱 Device case, which keeps both because the viewport is the point. Every
+Part 2 clip plays only its last 60 seconds — the spotlight, the assertion,
+the hold, and whatever setup is still inside that minute — not the whole
+test's navigation and waiting. That's it: no scenario is cut from the video
+and no overall ceiling is enforced. By construction this keeps most tickets
+human-watchable: the journey is a single 2–3 minute take, and even the
+longest ticket's acceptance criteria (5–10 of them, each at most a minute
+filmed) add well under 10 minutes on top of it. A ticket with an unusually
+long list of Part 2 cases will run a little over that, and that's expected —
+`stitch.mjs`'s own `seconds` in its output says exactly how long it came out,
+so say the final length in the output rather than guessing at it.
 
 ## 8. Hand off
 

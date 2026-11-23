@@ -14,9 +14,7 @@ const BACKGROUND = { heading: '0x0b1f3a', scenario: '0x172b4d', letterbox: '0x0d
 const BACKDROP_SHADE = 'black@0.80';
 const BACKDROP_BLUR_SIGMA = 3;
 const BACKDROP_FALLBACK_SECONDS_FROM_END = 2;
-const DEFAULT_MAX_TOTAL_SECONDS = 600;
-const MAX_SCENARIO_CLIP_SECONDS = 10;
-const CLOSING_CARDS_BUDGET_SECONDS = 40;
+const MAX_SCENARIO_CLIP_SECONDS = 60;
 const FONT_CANDIDATES = [
   'C:/Windows/Fonts/segoeui.ttf',
   'C:/Windows/Fonts/arial.ttf',
@@ -42,7 +40,6 @@ const { values: args } = parseArgs({
     commit: { type: 'string' },
     backdrop: { type: 'string' },
     font: { type: 'string' },
-    'max-seconds': { type: 'string' },
     'primary-project': { type: 'string' },
     'dry-run': { type: 'boolean', default: false }
   }
@@ -52,8 +49,6 @@ if (!args.report?.length && !args.journey?.length) {
   exitWith('Pass at least one --journey or --report <playwright json report>, in the order to play them');
 }
 if (!args.out && !args['dry-run']) exitWith('--out <file.mp4> is required');
-
-const MAX_TOTAL_SECONDS = Number(args['max-seconds'] ?? DEFAULT_MAX_TOTAL_SECONDS);
 
 const withoutTags = title => title.replace(/\s+@[\w-]+/g, '').trim();
 
@@ -173,24 +168,11 @@ const candidatePart2 = inCategoryOrder(
   dedupeByProject(reportTests.filter(test => hasVideo(test) && !shownInJourney.has(test.title) && !offscreen.has(test.title)))
 );
 
-let budgetLeft = MAX_TOTAL_SECONDS - OPENING_CARD_SECONDS - CLOSING_CARDS_BUDGET_SECONDS;
-if (journeyClips.length > 0) budgetLeft -= SECTION_CARD_SECONDS;
-for (const test of journeyClips) budgetLeft -= readingSeconds(`${test.title} ${test.caption}`) + clipSeconds(test);
-if (candidatePart2.length > 0) budgetLeft -= SECTION_CARD_SECONDS;
-
-const remainingClips = [];
-const cutForLength = [];
-for (const test of candidatePart2) {
+const remainingClips = candidatePart2.map(test => {
   const rawDuration = clipSeconds(test);
   const trimSeconds = rawDuration > MAX_SCENARIO_CLIP_SECONDS ? rawDuration - MAX_SCENARIO_CLIP_SECONDS : 0;
-  const cost = readingSeconds(`${test.title} ${test.caption}`) + Math.min(rawDuration, MAX_SCENARIO_CLIP_SECONDS);
-  if (cost <= budgetLeft) {
-    remainingClips.push({ ...test, trimSeconds });
-    budgetLeft -= cost;
-  } else {
-    cutForLength.push(test);
-  }
-}
+  return { ...test, trimSeconds };
+});
 
 const offscreenTests = reportTests.filter(test => offscreen.has(test.title));
 const played = [...journeyClips, ...remainingClips];
@@ -229,8 +211,6 @@ const summary = {
   ),
   projects: projectOrder,
   primaryProject,
-  maxSeconds: MAX_TOTAL_SECONDS,
-  cutForLength: cutForLength.map(describeTest),
   failed: failed.map(describeTest),
   withoutVideo: withoutVideo.map(describeTest),
   withoutCaption: withoutCaption.map(describeTest),
@@ -433,21 +413,6 @@ if (remainingClips.length > 0) {
   }
   const remainingPositions = positionsInProject(remainingClips);
   for (const test of remainingClips) addScenario(test, remainingPositions.get(test));
-}
-
-if (cutForLength.length > 0) {
-  const scenarios = [...new Map(cutForLength.map(test => [scenarioKey(test), test])).values()];
-  const passedOn = scenario => cutForLength.filter(test => scenarioKey(test) === scenarioKey(scenario)).map(test => test.project);
-  const items = scenarios.map(scenario => `${sentenceCase(scenario.title)} · passed on ${passedOn(scenario).join(', ')}`);
-  addCard(
-    [
-      ...large(`Also proved · trimmed to keep this under ${Math.round(MAX_TOTAL_SECONDS / 60)} minutes`),
-      ...gap(),
-      ...items.flatMap(item => [...medium(item), ...gap()])
-    ],
-    BACKGROUND.heading,
-    readingSeconds(items.join(' '), LIST_CARD_MAX_SECONDS)
-  );
 }
 
 if (offscreenTests.length > 0) {
