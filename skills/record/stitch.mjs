@@ -14,6 +14,9 @@ const BACKGROUND = { heading: '0x0b1f3a', scenario: '0x172b4d', letterbox: '0x0d
 const BACKDROP_SHADE = 'black@0.80';
 const BACKDROP_BLUR_SIGMA = 3;
 const BACKDROP_FALLBACK_SECONDS_FROM_END = 2;
+const DEFAULT_MAX_TOTAL_SECONDS = 600;
+const MAX_SCENARIO_CLIP_SECONDS = 10;
+const CLOSING_CARDS_BUDGET_SECONDS = 40;
 const FONT_CANDIDATES = [
   'C:/Windows/Fonts/segoeui.ttf',
   'C:/Windows/Fonts/arial.ttf',
@@ -39,6 +42,8 @@ const { values: args } = parseArgs({
     commit: { type: 'string' },
     backdrop: { type: 'string' },
     font: { type: 'string' },
+    'max-seconds': { type: 'string' },
+    'primary-project': { type: 'string' },
     'dry-run': { type: 'boolean', default: false }
   }
 });
@@ -47,6 +52,8 @@ if (!args.report?.length && !args.journey?.length) {
   exitWith('Pass at least one --journey or --report <playwright json report>, in the order to play them');
 }
 if (!args.out && !args['dry-run']) exitWith('--out <file.mp4> is required');
+
+const MAX_TOTAL_SECONDS = Number(args['max-seconds'] ?? DEFAULT_MAX_TOTAL_SECONDS);
 
 const withoutTags = title => title.replace(/\s+@[\w-]+/g, '').trim();
 
@@ -125,10 +132,66 @@ const hasVideo = test => test.videos.length > 0;
 const scenarioKey = test => `${test.file}:${test.line}:${test.title}`;
 const countScenarios = tests => new Set(tests.map(scenarioKey)).size;
 
-const journeyClips = inProjectOrder(journeyTests.filter(hasVideo));
-const remainingClips = inCategoryOrder(
-  reportTests.filter(test => hasVideo(test) && !shownInJourney.has(test.title) && !offscreen.has(test.title))
+const primaryProject = args['primary-project'] ?? projectOrder[0];
+const isDeviceCategory = category => /device/i.test(category ?? '');
+const dedupeByProject = tests => {
+  const groups = new Map();
+  for (const test of tests) {
+    const key = scenarioKey(test);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(test);
+  }
+  return [...groups.values()].flatMap(group =>
+    isDeviceCategory(group[0].category) ? group : [group.find(test => test.project === primaryProject) ?? group[0]]
+  );
+};
+
+const runTool = (tool, toolArgs, cwd) => {
+  const run = spawnSync(tool, ['-hide_banner', '-loglevel', 'error', ...toolArgs], { cwd, encoding: 'utf8' });
+  if (run.error?.code === 'ENOENT') {
+    exitWith(`${tool} is not installed. Windows: winget install Gyan.FFmpeg · macOS: brew install ffmpeg`, EXIT.missingTool);
+  }
+  if (run.status !== 0) exitWith(`${tool} failed: ${(run.stderr ?? '').trim().split('\n').slice(-5).join('\n')}`);
+  return run.stdout;
+};
+
+runTool('ffmpeg', ['-version']);
+runTool('ffprobe', ['-version']);
+
+const probeSeconds = path => parseFloat(runTool('ffprobe', ['-show_entries', 'format=duration', '-of', 'csv=p=0', resolve(path)])) || 0;
+const clipSeconds = test => test.videos.reduce((sum, video) => sum + probeSeconds(video), 0);
+
+const countWords = text => text.split(/\s+/).filter(Boolean).length;
+const readingSeconds = (text, max = CARD_SECONDS.max) => {
+  const { min, base, wordsPerSecond } = CARD_SECONDS;
+  return Math.min(max, Math.max(min, base + countWords(text) / wordsPerSecond));
+};
+
+const journeyClips = inProjectOrder(dedupeByProject(journeyTests.filter(hasVideo)));
+
+const candidatePart2 = inCategoryOrder(
+  dedupeByProject(reportTests.filter(test => hasVideo(test) && !shownInJourney.has(test.title) && !offscreen.has(test.title)))
 );
+
+let budgetLeft = MAX_TOTAL_SECONDS - OPENING_CARD_SECONDS - CLOSING_CARDS_BUDGET_SECONDS;
+if (journeyClips.length > 0) budgetLeft -= SECTION_CARD_SECONDS;
+for (const test of journeyClips) budgetLeft -= readingSeconds(`${test.title} ${test.caption}`) + clipSeconds(test);
+if (candidatePart2.length > 0) budgetLeft -= SECTION_CARD_SECONDS;
+
+const remainingClips = [];
+const cutForLength = [];
+for (const test of candidatePart2) {
+  const rawDuration = clipSeconds(test);
+  const trimSeconds = rawDuration > MAX_SCENARIO_CLIP_SECONDS ? rawDuration - MAX_SCENARIO_CLIP_SECONDS : 0;
+  const cost = readingSeconds(`${test.title} ${test.caption}`) + Math.min(rawDuration, MAX_SCENARIO_CLIP_SECONDS);
+  if (cost <= budgetLeft) {
+    remainingClips.push({ ...test, trimSeconds });
+    budgetLeft -= cost;
+  } else {
+    cutForLength.push(test);
+  }
+}
+
 const offscreenTests = reportTests.filter(test => offscreen.has(test.title));
 const played = [...journeyClips, ...remainingClips];
 
@@ -165,6 +228,9 @@ const summary = {
     ])
   ),
   projects: projectOrder,
+  primaryProject,
+  maxSeconds: MAX_TOTAL_SECONDS,
+  cutForLength: cutForLength.map(describeTest),
   failed: failed.map(describeTest),
   withoutVideo: withoutVideo.map(describeTest),
   withoutCaption: withoutCaption.map(describeTest),
@@ -193,18 +259,6 @@ if (failed.length > 0) {
 
 if (played.length === 0) exitWith('No test in these reports has a video to play. Was the run made with E2E_VIDEO=on?');
 
-const runTool = (tool, toolArgs, cwd) => {
-  const run = spawnSync(tool, ['-hide_banner', '-loglevel', 'error', ...toolArgs], { cwd, encoding: 'utf8' });
-  if (run.error?.code === 'ENOENT') {
-    exitWith(`${tool} is not installed. Windows: winget install Gyan.FFmpeg · macOS: brew install ffmpeg`, EXIT.missingTool);
-  }
-  if (run.status !== 0) exitWith(`${tool} failed: ${(run.stderr ?? '').trim().split('\n').slice(-5).join('\n')}`);
-  return run.stdout;
-};
-
-runTool('ffmpeg', ['-version']);
-runTool('ffprobe', ['-version']);
-
 const fontPath = args.font ?? FONT_CANDIDATES.find(candidate => existsSync(candidate));
 if (!fontPath) exitWith('No font found for the title cards. Pass one with --font <file.ttf>');
 
@@ -229,11 +283,6 @@ const large = text => wrap(text, WRAP_AT).map(line => ({ text: line, size: 40, a
 const gap = () => [{ text: '', size: 16, alpha: 0 }];
 const plural = (count, word) => `${count} ${count === 1 ? word : `${word}s`}`;
 const sentenceCase = text => text.charAt(0).toUpperCase() + text.slice(1);
-const countWords = text => text.split(/\s+/).filter(Boolean).length;
-const readingSeconds = (text, max = CARD_SECONDS.max) => {
-  const { min, base, wordsPerSecond } = CARD_SECONDS;
-  return Math.min(max, Math.max(min, base + countWords(text) / wordsPerSecond));
-};
 
 const BACKDROP_FILE = 'backdrop.png';
 
@@ -293,7 +342,7 @@ const addCard = (lines, background, seconds) => {
   segments.push(name);
 };
 
-const addClip = videoPath => {
+const addClip = (videoPath, trimStartSeconds = 0) => {
   const name = nextSegmentName();
   const fit = [
     `scale=${CANVAS.width}:${CANVAS.height}:force_original_aspect_ratio=decrease`,
@@ -301,7 +350,8 @@ const addClip = videoPath => {
     'setsar=1',
     `fps=${FPS}`
   ].join(',');
-  runTool('ffmpeg', ['-y', '-i', resolve(videoPath), '-vf', fit, ...ENCODE, name], partsDir);
+  const seek = trimStartSeconds > 0 ? ['-ss', String(trimStartSeconds)] : [];
+  runTool('ffmpeg', ['-y', ...seek, '-i', resolve(videoPath), '-vf', fit, ...ENCODE, name], partsDir);
   segments.push(name);
 };
 
@@ -327,7 +377,7 @@ const addScenario = (test, { index, total }) => {
     BACKGROUND.scenario,
     readingSeconds(`${test.title} ${test.caption}`)
   );
-  for (const video of test.videos) addClip(video);
+  for (const video of test.videos) addClip(video, test.trimSeconds ?? 0);
 };
 
 const projectsOf = tests => [...new Set(tests.map(test => test.project))];
@@ -383,6 +433,21 @@ if (remainingClips.length > 0) {
   }
   const remainingPositions = positionsInProject(remainingClips);
   for (const test of remainingClips) addScenario(test, remainingPositions.get(test));
+}
+
+if (cutForLength.length > 0) {
+  const scenarios = [...new Map(cutForLength.map(test => [scenarioKey(test), test])).values()];
+  const passedOn = scenario => cutForLength.filter(test => scenarioKey(test) === scenarioKey(scenario)).map(test => test.project);
+  const items = scenarios.map(scenario => `${sentenceCase(scenario.title)} · passed on ${passedOn(scenario).join(', ')}`);
+  addCard(
+    [
+      ...large(`Also proved · trimmed to keep this under ${Math.round(MAX_TOTAL_SECONDS / 60)} minutes`),
+      ...gap(),
+      ...items.flatMap(item => [...medium(item), ...gap()])
+    ],
+    BACKGROUND.heading,
+    readingSeconds(items.join(' '), LIST_CARD_MAX_SECONDS)
+  );
 }
 
 if (offscreenTests.length > 0) {

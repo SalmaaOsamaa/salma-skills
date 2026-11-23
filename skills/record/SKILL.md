@@ -179,6 +179,15 @@ node ~/.claude/skills/record/stitch.mjs \
 
 Then the same command without `--dry-run`.
 
+- **10 minutes, by default.** `--max-seconds` (default 600) caps the finished
+  file. Both projects still run and still have to be green — this is about
+  what gets filmed, not what gets tested. Only one project's footage plays
+  (the first one passed in, `--primary-project` to name another), except a
+  📱 Device case, which keeps both. Every Part 2 clip is trimmed to its last
+  10 seconds — the spotlight, the assertion, the hold. Anything that still
+  doesn't fit the cap moves to an "also proved, trimmed to fit" card instead
+  of a clip: still green, just read instead of watched. The dry-run's summary
+  lists what landed in `cutForLength` so nothing disappears quietly.
 - **Every card is a slide over the app**: the screenshot the journey took with
   `captureSlideBackdrop` — the desktop one when there is one — scaled to fill,
   lightly blurred and under a black overlay, with the text on top. No screenshot:
