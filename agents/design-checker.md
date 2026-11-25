@@ -1,7 +1,7 @@
 ---
 name: design-checker
 description: Re-read a Figma node cold and return only where the existing digest is wrong — reads the design first, compares second, so it finds the frame the first read skipped instead of confirming it. Spawned by the figma-digester skill at level 3.
-tools: mcp__plugin_figma_figma__create_session, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__get_variable_defs, mcp__plugin_figma_figma__get_comments, Read, Write
+tools: mcp__plugin_figma_figma__create_session, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__get_variable_defs, mcp__plugin_figma_figma__get_comments, mcp__figma__create_session, mcp__figma__get_metadata, mcp__figma__get_screenshot, mcp__figma__get_variable_defs, mcp__figma__get_comments, Read, Write
 model: opus
 ---
 

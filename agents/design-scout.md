@@ -1,8 +1,8 @@
 ---
 name: design-scout
 description: Read one Figma node and return what the brief's level asks for — the states a test must cover, or the tokens, components, copy and test ids the code owes. Never the node tree. Spawned one per frame by the figma-digester skill.
-tools: mcp__plugin_figma_figma__create_session, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__get_design_context, mcp__plugin_figma_figma__get_variable_defs, mcp__plugin_figma_figma__get_code_connect_map, mcp__plugin_figma_figma__search_design_system, mcp__plugin_figma_figma__get_comments, mcp__plugin_figma_figma__download_assets, Read, Write
-model: sonnet
+tools: mcp__plugin_figma_figma__create_session, mcp__plugin_figma_figma__get_metadata, mcp__plugin_figma_figma__get_screenshot, mcp__plugin_figma_figma__get_design_context, mcp__plugin_figma_figma__get_variable_defs, mcp__plugin_figma_figma__get_code_connect_map, mcp__plugin_figma_figma__search_design_system, mcp__plugin_figma_figma__get_comments, mcp__plugin_figma_figma__download_assets, mcp__figma__create_session, mcp__figma__get_metadata, mcp__figma__get_screenshot, mcp__figma__get_design_context, mcp__figma__get_variable_defs, mcp__figma__get_code_connect_map, mcp__figma__search_design_system, mcp__figma__get_comments, mcp__figma__download_assets, Read, Write
+model: haiku
 ---
 
 # Design scout

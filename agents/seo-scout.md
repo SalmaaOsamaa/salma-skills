@@ -2,7 +2,7 @@
 name: seo-scout
 description: Check the public routes a change touches for the things that decide whether they can be found and shared — title and description, canonical, hreflang for both locales, the social card, the structured data, and a noindex about to reach production. Adds no tags. Spawned by the prove skill.
 tools: Read, Grep, Glob, Bash, Write
-model: sonnet
+model: haiku
 ---
 
 # SEO scout

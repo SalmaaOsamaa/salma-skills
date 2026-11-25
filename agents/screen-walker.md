@@ -2,7 +2,7 @@
 name: screen-walker
 description: Put the app into one drawn state and bring back the evidence — a screenshot taken at the frame's own viewport and locale, plus the computed styles behind the elements that matter. Judges nothing and changes no code. Spawned one per frame per round by the figma-digester skill at level 3.
 tools: mcp__playwright__browser_navigate, mcp__playwright__browser_resize, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_click, mcp__playwright__browser_hover, mcp__playwright__browser_type, mcp__playwright__browser_fill_form, mcp__playwright__browser_select_option, mcp__playwright__browser_press_key, mcp__playwright__browser_wait_for, mcp__playwright__browser_find, mcp__playwright__browser_evaluate, mcp__playwright__browser_emulate_media, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_run_code_unsafe, mcp__playwright__browser_handle_dialog, mcp__playwright__browser_close, Read, Write
-model: sonnet
+model: haiku
 ---
 
 # Screen walker

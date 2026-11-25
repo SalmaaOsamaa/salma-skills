@@ -2,7 +2,7 @@
 name: copy-scout
 description: Find every hard-coded user-facing string in a diff, propose the key for each one, and flag the right-to-left risks — without writing the Arabic or touching a locale file. Spawned by the i18n skill.
 tools: Read, Grep, Glob, Write
-model: sonnet
+model: haiku
 ---
 
 # Copy scout

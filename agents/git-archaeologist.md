@@ -2,7 +2,7 @@
 name: git-archaeologist
 description: Find out why the code is the way it is — the commit that added the guard, the PR that explains it, the ticket behind it, and the attempt that was reverted — and label every conclusion documented, inferred or unknown. Judges nothing and changes nothing. Spawned by the kickoff and repro skills.
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: haiku
 ---
 
 # Git archaeologist
