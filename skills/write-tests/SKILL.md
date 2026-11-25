@@ -15,6 +15,25 @@ manual.
 Run it after the feature works, or before it exists — then the specs fail until it
 does, and stage 6 says which.
 
+## 0. Send the scout
+
+Stages 1 and 4 don't depend on each other or on anything below — do both
+yourself, in either order, first: stage 1's quick Jira read, and stage 4's folder
+and convention check. Everything in stages 2 and 3 is bulk reading and a long
+enumeration with nothing to ask about along the way, so a **scenario-scout** does
+it instead of you.
+
+Brief it with: the ticket summary and acceptance criteria from stage 1 (a few
+lines, not the whole issue); the design digest path from `.claude/ledger/<KEY>/design.md`
+(run `figma-digester` level 1 first yourself if it's missing — that's a quick,
+one-time call, not something to hand off); the ledger path; the spec folder and
+the two files to match conventions from, from stage 4; and the coverage note path,
+`docs/test-cases/<KEY>-<slug>.md`, for it to write directly. Its method is stages
+2 and 3 below — it runs both and reports back; you don't re-run them.
+
+It comes back having read the design, enumerated every pass, written the coverage
+note, and named which rows go to `unit-tests`. Pick this skill back up at stage 5.
+
 ## 1. The ticket
 
 - The key comes from `$ARGUMENTS` or the current branch. None: ask for it.
@@ -33,6 +52,8 @@ does, and stage 6 says which.
   passes against the wrong behaviour.
 
 ## 2. The design
+
+*The scenario-scout's method, from its own brief — not re-run here.*
 
 The ticket's Figma link — the Design field, a link in the description, or
 `$ARGUMENTS`. None, or the Figma MCP isn't connected: say so, work from the ticket
@@ -71,6 +92,9 @@ state nobody tested. A frame that contradicts the acceptance criteria: don't pic
 winner — say which two disagree and ask.
 
 ## 3. Enumerate the scenarios
+
+*Also the scenario-scout's method — it runs every pass below and writes the
+result straight to the coverage note.*
 
 List every scenario before writing a line of code, and name the technique that
 produced each one. Depth follows risk: a P1 on the booking or payment path earns
@@ -337,14 +361,16 @@ Whatever the config already carries, these six have to be in it:
 ## 5. Write the specs
 
 Spawn one **spec-writer** per spec file, in a single message. Each brief carries its
-one file, the scenarios from stage 3 that belong in it, the folder to copy the
-repo's conventions from, the ledger path, and the rules below — that list is the
-house style, and a writer that hasn't been given it will invent its own.
+one file, the scenarios from the coverage note the scout wrote that belong in it,
+the folder to copy the repo's conventions from, the ledger path, and the rules
+below — that list is the house style, and a writer that hasn't been given it will
+invent its own.
 
-Three things stay with you, because splitting them is how a fan-out goes wrong:
+Three things stay out of the fan-out, because splitting them is how it goes wrong:
 
-- **The enumeration.** It's already done. A writer that adds scenarios of its own
-  breaks stage 3's count and tests the same thing twice.
+- **The enumeration.** It's already done, by the scout. A writer that adds
+  scenarios of its own breaks the coverage note's count and tests the same thing
+  twice.
 - **The markup.** A writer that needs a test id reports it and does not add it — and
   does not reach for a text selector instead. You add the id, in the component,
   where the rest of the app can see it.
@@ -354,7 +380,7 @@ Under two spec files, write them here. Two briefs cost more than two files.
 
 Then the rules, for them and for you:
 
-- `test.describe` per acceptance criterion, one `test` per scenario from stage 3.
+- `test.describe` per acceptance criterion, one `test` per scenario from the coverage note.
   The projects supply the locale and the viewport — a test body never mentions
   either unless that scenario is specifically about one. Where the repo picks the
   locale in the URL instead, a scenario that isn't about a language takes
@@ -424,16 +450,18 @@ between them, a different viewport on the second, and every context closed.
 
 ## 6. Run them
 
-Send a **suite-runner** with the repo's own command and a dump path. The command in
-that brief ends with `--headed --workers=1 --reporter=list`, so the window opens on
-the user's screen and the specs run one at a time in front of them. Playwright
-prints hundreds of lines whether it passes or fails, and none of them belong in the
-window. It comes back with the count, or with one line per failure saying whether
-the test or the app is the wrong one. Then act on that, exactly, by the rules below.
+**This run is headless and parallel, by the user's own call** — this is the
+proving run, not the one anybody watches. Send a **suite-runner** with the repo's
+own command and a dump path, ending `--headed=false --workers=<as many as the
+machine can spare> --reporter=list,json`, trace `on-first-retry` so a failure is
+still readable without a re-run. It comes back with the count, or with one line
+per failure saying whether the test or the app is the wrong one, read from the
+report and the trace rather than off a screen. Act on that, exactly, by the rules
+below.
 
-The report is not the evidence here — the run was watched. What the agent returns is
-the part nobody can read off a screen going past: which of the test and the app is
-wrong.
+`/record` is the one run in this whole lifecycle that stays `--headed --workers=1
+--reporter=list`, slowMo and all — it's the pass meant to be watched, because it's
+what gets filmed. Don't carry that flag set back here by habit.
 
 - **Per PR**: `--grep @critical` across all projects. **Nightly**: the full suite,
   `--shard=1/4` in CI so the wall clock stays reasonable. Say which of the two this
@@ -507,9 +535,12 @@ other people's. Leave it last, say that's what it does, and let the user decide.
 
 ## 8. The coverage note
 
-`docs/test-cases/<KEY>-<slug>.md`, slug from the branch so it matches what
-`docs-write` writes: `feature/GG-822/keep-map-view-while-browsing` gives
-`docs/test-cases/GG-822-keep-map-view-while-browsing.md`.
+The scout already wrote this, at `docs/test-cases/<KEY>-<slug>.md` — slug from the
+branch, matching what `docs-write` writes:
+`feature/GG-822/keep-map-view-while-browsing` gives
+`docs/test-cases/GG-822-keep-map-view-while-browsing.md`. Read it once to confirm
+it's complete against stage 6's run — which specs are green, which are still red —
+and fill in the result column; don't re-author the enumeration itself.
 
 The full enumeration lives here — all of it, including the scenarios that never
 became code. It is cheap to write down and it is the record QA reads.
