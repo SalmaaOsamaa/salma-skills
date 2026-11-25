@@ -81,6 +81,11 @@ and stop. Playwright has no flag for that either.
 
 ## 4. Run them, watched
 
+**This is the one run in the whole lifecycle that stays `--headed --workers=1`.**
+`/write-tests`, `hammer` and `/journey`'s own proving runs are headless and
+parallel now, on purpose — this stage is the exception, not a leftover: it's the
+pass that gets filmed, so it's the one moment actually meant to be watched.
+
 Two runs, one after the other, with the repo's own e2e script (`yarn e2e` in
 GathernApp). Each gets its own output folder and JSON report under
 `.claude/ledger/<KEY>/record/`. The ledger folder is git-ignored, so the videos

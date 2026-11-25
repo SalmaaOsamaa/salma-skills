@@ -82,6 +82,12 @@ Improvement is `enhancement`. Don't push. `/done` does that.
 
 ## 5. Map
 
+**The first three reads don't depend on each other.** Send the code search, the
+git-archaeologist and the figma-digester call in the same message so they run
+concurrently instead of one after another — nothing below reads any of their
+outputs until `/sharpen`, and `/sharpen` only needs the design digest. Running
+them one at a time is pure wall-clock lost for no reason.
+
 - **Where the work lives**: search the code for the ticket's nouns: routes,
   component names, flag names, API endpoints. Read the closest files enough to say
   what each one does. For a wide search, use a fresh Explore agent and keep only

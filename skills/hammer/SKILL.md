@@ -334,11 +334,17 @@ The rules for these files, on top of `/write-tests` stage 5:
 
 ## 8. Run, and keep running
 
-Send a **suite-runner** with the repo's own command and a dump path, and with
-`--headed --workers=1 --reporter=list` on the end — the abuse cases are the ones
-worth watching, because a double-click or a cut network is a thing you see happen
-before you read about it. It comes back with the count, or one line per failure
-saying whether the test or the app is the wrong one.
+**This run is headless and parallel, by the user's own call** — hammer's own notes
+call this stage "thirty to a hundred cases and most of an hour," and that hour is
+the single biggest thing making a full lifecycle run slow. Send a **suite-runner**
+with the repo's own command and a dump path, ending `--headed=false --workers=<as
+many as the machine can spare> --reporter=list,json`, trace `on-first-retry`. It
+comes back with the count, or one line per failure saying whether the test or the
+app is the wrong one, read from the report and the trace rather than watched live.
+
+`/record` still runs its own pass of the cases that made it into the video
+`--headed --workers=1`, slowMo and all — that's the one watched moment this skill
+feeds, not this stage.
 
 - 🔴 because the app is wrong: it stays 🔴. Name the case, the catalogue number and
   the oracle it broke, and offer `/regress` — which writes the test first, fixes the

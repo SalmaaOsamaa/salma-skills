@@ -42,16 +42,21 @@ does.
 
 ## 2. Run them
 
-In this order, because this is the order that tells you most for the time it costs:
+**Types and lint don't depend on each other's output** — neither is a browser
+window, so running them side by side costs nothing and saves real wall-clock.
+Launch both in the background at once, then read types first and lint second
+once they're both in: a type error usually explains the test failures below it,
+so it still comes first in the reading, even though it didn't run first on the
+clock.
 
-1. **Types** — whole project. A type error usually explains the test failures below
-   it, so read it first.
+1. **Types** — whole project.
 2. **Lint** — the changed files when the repo's script allows a path argument, the
    whole project when it doesn't.
-3. **Unit tests** — the whole suite, not only the new files. The point is what this
-   change broke somewhere else.
+3. **Unit tests** — the whole suite, not only the new files, once types and lint
+   are both read. The point is what this change broke somewhere else.
 4. **Build** — last, and only when the three above are green. It is the slowest
-   check and it rarely says anything new when types pass.
+   check and it rarely says anything new when types pass, so there's no point
+   racing it against the others.
 
 Never run them with a flag that hides a failure: no `--passWithNoTests` added by
 you, no `--max-warnings` raised, no `|| true`.
