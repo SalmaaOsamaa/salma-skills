@@ -2,7 +2,7 @@
 name: abuse-walker
 description: Run one family of abuse cases against a live feature in a real browser — double-clicks, back mid-request, a cut network, ten thousand characters in a name — and bring back which oracles held and which broke, with the screenshots. Decides nothing about severity and changes no code. Spawned one family at a time by the hammer skill.
 tools: mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_resize, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_click, mcp__playwright__browser_hover, mcp__playwright__browser_type, mcp__playwright__browser_fill_form, mcp__playwright__browser_select_option, mcp__playwright__browser_press_key, mcp__playwright__browser_drag, mcp__playwright__browser_drop, mcp__playwright__browser_file_upload, mcp__playwright__browser_wait_for, mcp__playwright__browser_find, mcp__playwright__browser_evaluate, mcp__playwright__browser_emulate_media, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_run_code_unsafe, mcp__playwright__browser_handle_dialog, mcp__playwright__browser_tabs, mcp__playwright__browser_close, Read, Write
-model: sonnet
+model: claude-sonnet-5
 ---
 
 # Abuse walker

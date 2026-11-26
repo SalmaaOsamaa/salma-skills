@@ -2,7 +2,7 @@
 name: cache-scout
 description: Walk every mutation in a change against every query that reads the same data, and report the ones nothing invalidates — the list that still shows the deleted row, the badge that keeps the old count, the page no client refetch can refresh. Changes no code. Spawned by the prove skill.
 tools: Read, Grep, Glob, Write
-model: sonnet
+model: claude-sonnet-5
 ---
 
 # Cache scout

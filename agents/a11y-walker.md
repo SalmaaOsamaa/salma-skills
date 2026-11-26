@@ -2,7 +2,7 @@
 name: a11y-walker
 description: Run axe against a live screen, then walk it on the keyboard alone — tab order, visible focus, escape, focus returned, every control's accessible name — and report what a real user would hit, with the screenshots. Fixes nothing. Spawned by the prove skill.
 tools: mcp__playwright__browser_navigate, mcp__playwright__browser_resize, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_click, mcp__playwright__browser_hover, mcp__playwright__browser_press_key, mcp__playwright__browser_type, mcp__playwright__browser_wait_for, mcp__playwright__browser_find, mcp__playwright__browser_evaluate, mcp__playwright__browser_emulate_media, mcp__playwright__browser_console_messages, mcp__playwright__browser_run_code_unsafe, mcp__playwright__browser_close, Read, Write
-model: sonnet
+model: claude-sonnet-5
 ---
 
 # A11y walker

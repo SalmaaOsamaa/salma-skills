@@ -31,33 +31,29 @@ Click through the preview before QA does, and see if anything smokes.
 
 ## 3. Run the checks
 
-Load each page three times: Arabic on desktop (1440×900), Arabic on mobile
-(390×844), and English on desktop. Arabic is the default at `/`; English lives
-under `/en`.
+Each page gets three loads — Arabic on desktop (1440×900), Arabic on mobile
+(390×844), and English on desktop (1440×900) — plus the ticket's main path, walked
+once in Arabic on mobile. One page carries that walk: the one the acceptance
+criteria's steps start on, usually `/` or `/search`.
 
-For each load, with the Playwright MCP:
+Spawn one **smoke-walker** per page, in a single message, each with: the page's
+URL, the screenshot folder for this run, and whether it carries the main path —
+and if it does, the acceptance criteria's steps, read with the Atlassian MCP
+`getJiraIssue`, cloudId `gathern.atlassian.net`. Six pages is six walkers; they
+don't share a browser, so they run together.
 
-1. `browser_resize`, `browser_navigate`, then `browser_wait_for` the page to settle.
-   The window is visible while you do it — that is the rule in `CLAUDE.md`. A
-   headless MCP browser is a `blocked`, not a quieter run: say so and stop.
-2. `browser_take_screenshot`, saved as `<page>-<lang>-<device>.png` in a folder for
-   this run.
-3. `browser_console_messages`: count the errors. Ignore warnings.
-4. `browser_network_requests`: failed requests (4xx, 5xx) to the app or its API.
-   Ignore third-party trackers.
-5. `browser_snapshot`: the main content is there, not an error page, a blank
-   screen or raw keys like `search.card.title`. Arabic pages are right-to-left.
+A walker that comes back `blocked` on a headless or hidden browser is reported
+as-is, not retried quietly — that is the rule in `CLAUDE.md` and it binds the
+walker, not just this session.
 
-Then walk the ticket's main path once in Arabic on mobile: the clicks and inputs
-its acceptance criteria describe, checking what shows after each step.
-
-Only look. Never sign in, book, pay or submit a form that creates data. If the
-path needs that, stop one step before and say so. Close the browser with
-`browser_close` at the end.
+Each walker screenshots, reads its own console and network, and never signs in,
+books, pays or submits a form that creates data — if the main path needs that, it
+stops one step before and says so.
 
 ## 4. Report
 
-Show one line, then one table:
+Build the table from the walkers' own returns — one row per walker, nothing
+re-read from the pages yourself. Show one line, then the table:
 
 ```text
 💨 Smoke test · GG-732 · 4 pages · 12 checks
@@ -68,8 +64,9 @@ Show one line, then one table:
 | `/map` | 🟢 | 🔴 | 🟢 | 2 console errors on mobile |
 
 🟢 clean, 🟡 warnings only, 🔴 something broke. Under the table, give each 🔴 its
-page, device, what broke and the screenshot path. Don't fix anything: offer to look
-into the 🔴 ones.
+page, device, what broke and the screenshot path, and give the main path its own
+line — held, or what broke and where. Don't fix anything: offer to look into the
+🔴 ones.
 
 All 🟢 means the pages load and the main path walks. It does not mean the feature
 holds — nothing here clicked anything twice, cut the network or pressed back at the

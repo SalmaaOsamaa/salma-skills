@@ -2,7 +2,7 @@
 name: flaky-test-hunter
 description: Take a test that fails sometimes, reproduce the flake rather than the failure, name its class — shared state, order, time, race or randomness — fix the cause, and prove it with the failure rate before and after. Never retries, skips or loosens a test. Spawned by the gate and write-tests skills.
 tools: Bash, Read, Edit, Grep, Glob, Write
-model: sonnet
+model: claude-sonnet-5
 ---
 
 # Flaky test hunter

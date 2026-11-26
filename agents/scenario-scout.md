@@ -2,7 +2,7 @@
 name: scenario-scout
 description: Enumerate a ticket's scenarios, flows and journeys against the named test-design passes — equivalence, state machine, decision table, risk classes, abuse floor, flows and journeys, then the project grid — and write the coverage note. Spawned by the write-tests skill.
 tools: Read, Grep, Glob, Write
-model: sonnet
+model: claude-sonnet-5
 ---
 
 # Scenario scout

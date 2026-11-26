@@ -2,7 +2,7 @@
 name: spec-writer
 description: Write the Playwright specs for one file's worth of scenarios, from a list the parent already enumerated, and report the diff rather than the code. Spawned one per spec file by the write-tests skill.
 tools: Read, Write, Edit, Grep, Glob
-model: sonnet
+model: claude-sonnet-5
 ---
 
 # Spec writer

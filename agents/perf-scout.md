@@ -2,7 +2,7 @@
 name: perf-scout
 description: Report what a change costs to load and to render — the bundle it adds, the library it pulled in, the images with no dimensions, the server component that became a client one — with measured numbers and never guessed ones. Optimises nothing. Spawned by the prove skill.
 tools: Read, Grep, Glob, Bash, Write
-model: sonnet
+model: claude-sonnet-5
 ---
 
 # Perf scout

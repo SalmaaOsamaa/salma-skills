@@ -2,7 +2,7 @@
 name: journey-scout
 description: Read the ticket, the ledger and the coverage note, draft one realistic guest visit with the ticket's moments inside it, sort everything else into /record's Part 2 categories, and write the journey spec. Spawned by the journey skill.
 tools: Read, Grep, Glob, Write
-model: sonnet
+model: claude-sonnet-5
 ---
 
 # Journey scout
