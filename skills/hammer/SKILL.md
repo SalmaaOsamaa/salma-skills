@@ -41,9 +41,10 @@ bug back and hides it this time.
 
 ## The board
 
-A run is thirty to a hundred cases and most of an hour. A line per case buries the
-one that matters; nothing at all makes a quiet twenty minutes look like a hang. So
-the run shows two things, and they are deliberately not the same thing.
+A run is thirty to a hundred cases — most of an hour on the base lane alone, well
+under that across the three parallel lanes. A line per case buries the one that
+matters; nothing at all makes a quiet twenty minutes look like a hang. So the run
+shows two things, and they are deliberately not the same thing.
 
 **The card, once, before anything runs.** The hit list from stage 3, in full — every
 case that is going to be tried, with its oracle. This is the only place the names
@@ -111,7 +112,7 @@ purpose and say which one the first board is in.
 
 | Mode | How it ticks | When |
 | --- | --- | --- |
-| **Walkers** | Per family — the glyphs for a whole family fill in at once when it reports | The default. Thirty-plus cases across several families |
+| **Walkers** | Per family — the glyphs for a whole family fill in at once when it reports, up to three families at once on their own lanes | The default. Thirty-plus cases across several families |
 | **In session** | Per case, between your own tool calls | A single family in `$ARGUMENTS`, or under about fifteen cases — and when the user asks to watch it go |
 | **Tailed** | Per case, in a file | Either of the above. The walker appends a line to `.claude/ledger/<KEY>/hammer/board.md` after every case, so it can be left open in the editor while the run goes |
 
@@ -252,18 +253,30 @@ where the surprise lives.
 
 Send an **abuse-walker** per family, each with: the family, its cases from stage 3
 in the order they run, the surface table, the oracles, the evidence folder, the
-board file at `.claude/ledger/<KEY>/hammer/board.md`, and the ledger path. It drives
-the live browser through the Playwright MCP, screenshots before, during and after
-every case, and comes back with at most twenty lines of findings.
+board file at `.claude/ledger/<KEY>/hammer/board.md`, the ledger path, and a lane.
+It drives the live browser through the Playwright MCP, screenshots before, during
+and after every case, and comes back with at most twenty lines of findings.
 
-**One family at a time.** The Playwright MCP drives a single browser — two walkers
-at once fight over the same tab and both come back wrong. The parallelism in this
-skill is at stage 7, where spec-writers run together, and in the suite itself,
-where Playwright's own workers do it properly.
+**Up to three families at once, each on its own lane.** `playwright-2`,
+`playwright-3` and `playwright-4` are separate, isolated, headless browsers set up
+for exactly this — not the same connection as the base `playwright` lane, so
+walkers on different lanes never fight over a tab. Hand out the three lanes to the
+highest-risk families, in a single message so they run together; when a lane's
+walker reports, its next family takes that lane. A run of three families or fewer
+is one message and one wave.
+
+Those three lanes aren't connected — an older setup, or a machine `/install-agents`
+hasn't reached yet: fall back to the base `playwright` lane, one family at a time,
+headed, the original way. Say which mode the run is in before stage 5 starts.
+
+A family in `$ARGUMENTS` — the repeat-family run — stays on the base `playwright`
+lane, headed, one family, because that is the run the user is watching in session.
 
 Reprint the board as each family starts and again as it reports, so a quiet three
-minutes reads as work rather than a hang. A walker that comes back with a 🐛 gets
-its board printed the moment it reports, not at the end of the hunt.
+minutes reads as work rather than a hang. Three lanes means up to three families
+can report close together — print the board for each as it lands, not batched.
+A walker that comes back with a 🐛 gets its board printed the moment it reports,
+not at the end of the hunt.
 
 Highest-risk families first, so a run that gets cut short got the valuable half: the
 ones that touch money or create records, then the ones the design has frames for,
