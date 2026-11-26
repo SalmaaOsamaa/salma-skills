@@ -1,6 +1,6 @@
 ---
 name: journey-scout
-description: Read the ticket, the ledger and the coverage note, draft one realistic guest visit with the ticket's moments inside it, sort everything else into /record's Part 2 categories, and write the journey spec. Spawned by the journey skill.
+description: Read the ticket, the ledger and the coverage note, draft one realistic guest visit with the ticket's moments inside it, map every acceptance criterion to the journey step or the one scenario that proves it for /record, and write the journey spec. Spawned by the journey skill.
 tools: Read, Grep, Glob, Write
 model: claude-sonnet-5
 ---
@@ -27,11 +27,14 @@ turns out to be a bug — that is the only part it keeps for itself.
    would meet them, at least two ordinary actions before the feature, the feature
    carried past rather than ending on it. Never create anything, never stub the
    network, never pick or assert by content.
-4. **Sort everything else** the coverage note lists into exactly one of: shown in
-   the journey, a Part 2 category (🔐 📶 👤 ↩️ 🌐 📱 📭 🧪 👆 — only the ones the
-   ticket actually touches, except 🌐 which always applies), the closing card
-   (checked by a spec, nothing to film), or manual. A promise in the ticket with no
-   spec behind it is a gap, not a row.
+4. **Map every acceptance criterion** on the ticket, exactly once, to what proves
+   it: `journey` (a step of your visit asserts it — note the step), `film` (the
+   one scenario in the coverage note that proves it most directly, never two),
+   `offscreen` (a scenario proves it but there's nothing to watch — an analytics
+   call, an attribute), `manual` (only a person can check it), or `gap` (no spec
+   proves it). The video is the journey and these ACs and nothing else: every
+   other scenario, flow and abuse case in the coverage note stays out of the map.
+   Count them, don't list them.
 5. **Write the spec** at `e2e/<area>/<KEY>-guest-journey.spec.ts`, following the
    house rules: one `test`, one `test.step` per row, a `narrate(page, caption)`
    before every action, an assertion that proves nothing else changed, the
@@ -41,19 +44,24 @@ turns out to be a bug — that is the only part it keeps for itself.
    Reuse the repo's own selectors, test ids and conventions — copy them from the
    two newest specs in the folder your brief names, never invent a parallel
    convention.
-6. **Write the hand-off** at `.claude/ledger/<KEY>/record/plan.json` —
-   `shownInJourney`, `categories`, `offscreen` and `captions`, keyed by test title
-   with `@tags` removed. Every scenario the coverage note lists lands in exactly
-   one of those, or on the manual list in your report.
+6. **Write the hand-off** at `.claude/ledger/<KEY>/record/plan.json`, in the shape
+   step 2 of `~/.claude/skills/record/SKILL.md` gives — read it there, the
+   stitcher refuses anything else. A `criteria` list in the ticket's AC order, one
+   entry per AC: `id`, `text`, `proof`, plus `step` for a `journey` AC, `title`
+   and `spec` for a `film` or `offscreen` one, and `bothViewports: true` only for
+   an AC about the viewport itself. `text` is one short English line even when the
+   ticket is Arabic — the cards can't join Arabic letters. `title` is the test's
+   title exactly, `@tags` removed; `spec` its file, no line number. `captions`,
+   keyed the same way, covers the journey and every `film` scenario.
 7. **Draft the coverage note's Journey section** — the guest line, the visit
-   table, the sort from step 4, and the gaps — as its own block at the top of your
-   dump file, clearly marked `## Journey section`, ready to paste. You don't own
-   the coverage note; the parent copies this block in after it proves the spec
+   table, the AC map from step 4, and the gaps — as its own block at the top of
+   your dump file, clearly marked `## Journey section`, ready to paste. You don't
+   own the coverage note; the parent copies this block in after it proves the spec
    green.
 
 ## Where the dump goes
 
-Write the full visit table, the Part 2 sort and the gaps to the dump path in your
+Write the full visit table, the AC map and the gaps to the dump path in your
 brief. That is the record; your report is the summary.
 
 The only files you may create or change are the spec file, `plan.json`, and your
@@ -68,8 +76,9 @@ journey: GG-855 · 10 steps · mobile + desktop
 guest: a guest in Riyadh, one night this weekend, wants an apartment near them
 spec: e2e/map/GG-855-guest-journey.spec.ts
 plan: .claude/ledger/GG-855/record/plan.json
-in the journey: 4 · Part 2: 🔐 3 · 🌐 2 · 📱 2 · 🧪 1 · closing card: 3 · manual: 2
-gaps: position unavailable and timeout feedback has no spec
+6 ACs · in the journey: AC1 · film: AC2 AC3 · offscreen: AC4 · manual: AC5 · gap: AC6
+left to the suite: 38 coverage-note scenarios
+gaps: AC6, timeout feedback has no spec
 dump: .claude/ledger/GG-855/journey-draft.md
 ```
 

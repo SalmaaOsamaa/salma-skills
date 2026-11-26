@@ -1,14 +1,20 @@
 ---
 name: record
-description: Film the ticket on the PR's Vercel preview as one MP4 for QA — a guest's visit from /journey with the feature (or the fixed bug) happening inside it, then the cases a normal visit can't show grouped by category, then a card of the checks nothing on screen can show. Films only a run where everything is green; a red run is sent back to be fixed and nothing is recorded. Every clip is a spec passing in a window the user watches. /update-ticket puts the video on the Jira ticket. Use when the user asks to record the ticket, for a video for QA, a demo video, or video evidence for the ticket.
+description: Film the ticket on the PR's Vercel preview as one MP4 for QA — a guest's visit from /journey with the feature (or the fixed bug) happening inside it, then one clip per acceptance criterion the visit didn't already show, then a card of the criteria nothing on screen can show. Only the journey and the AC scenarios are run and filmed, never the rest of the suite. Films only a run where everything is green; a red run is sent back to be fixed and nothing is recorded. Every clip is a spec passing in a window the user watches. /update-ticket puts the video on the Jira ticket. Use when the user asks to record the ticket, for a video for QA, a demo video, or video evidence for the ticket.
 argument-hint: "[ticket key] [preview URL or PR number]"
 ---
 
 # Record
 
 The preview link says the build is up. The video shows QA a guest using it, and then
-everything that visit couldn't reach — so they know what they're about to test, and
-what has already been proved, before they touch it.
+each acceptance criterion proved on screen — so they know what they're about to
+test, and what has already been proved, before they touch it.
+
+It films the ticket, not the suite. The scenarios, flows and abuse cases
+`/write-tests` and `hammer` wrote are proved on every PR; filming them all is how a
+video reaches an hour nobody watches. The video is the journey and, for each AC the
+journey doesn't already show, the one scenario that proves it. Nothing else is run
+here and nothing else is filmed.
 
 It films a green run and nothing else. A failure on camera isn't evidence for QA,
 it's a bug that shouldn't have reached them: it goes back to be fixed, and the video
@@ -16,11 +22,12 @@ is made after.
 
 ```text
 [Opening card]   key · Part 1 · Part 2 · projects · commit
-Part 1           A guest's visit — the journey /journey wrote, one unbroken run
-                 per viewport, a one-line caption bar naming each step
-Part 2           What a normal visit can't show — offline, a refused permission,
-                 the other language, by category, a card before each clip
-[Closing card]   Checked in this run, not visible on screen
+Part 1           A guest's visit — the journey /journey wrote, one unbroken run,
+                 a one-line caption bar naming each step, the ACs it shows on its card
+Part 2           The acceptance criteria — one clip per AC the visit didn't show,
+                 in AC order, a card naming the criterion before each
+[Closing cards]  ACs checked in this run but not visible on screen ·
+                 ACs not in the video — checked by hand, or no spec yet
 ```
 
 ## 1. Find the ticket, the preview and the commit
@@ -41,19 +48,62 @@ Part 2           What a normal visit can't show — offline, a refused permissio
 ## 2. What gets filmed
 
 `/journey` decided it, and it's in two places: the ledger's 🧭 block and
-`.claude/ledger/<KEY>/record/plan.json`.
+`.claude/ledger/<KEY>/record/plan.json`. The plan lists every acceptance criterion
+on the ticket exactly once, with what proves it:
+
+```json
+{
+  "criteria": [
+    { "id": "AC1", "text": "A guest who allows location sees their position", "proof": "journey", "step": 4 },
+    { "id": "AC2", "text": "A refusal shows a toast, never an empty search", "proof": "film",
+      "title": "a refused press shows the permission toast and no marker",
+      "spec": "e2e/map/GG-855-location.spec.ts" },
+    { "id": "AC3", "text": "The marker is the same size on phone and desktop", "proof": "film",
+      "bothViewports": true, "title": "the marker keeps its size at every zoom",
+      "spec": "e2e/map/GG-855-location.spec.ts" },
+    { "id": "AC4", "text": "The button has an accessible name", "proof": "offscreen",
+      "title": "the locate button is announced as find my location",
+      "spec": "e2e/map/GG-855-a11y.spec.ts" },
+    { "id": "AC5", "text": "The phone asks for location once per install", "proof": "manual" },
+    { "id": "AC6", "text": "A timeout tells the guest so", "proof": "gap" }
+  ],
+  "captions": {
+    "a guest in Riyadh finds a stay near them": "One evening on the map, from search to a stay",
+    "a refused press shows the permission toast and no marker": "Refuse location, press the button: a toast, no marker, no search",
+    "the marker keeps its size at every zoom": "Zoom in and out on both screens; the marker holds"
+  }
+}
+```
+
+- **`journey`** — a step of the visit asserts it. Part 1's card names it and its
+  `step`.
+- **`film`** — the one scenario that proves it most directly, not every scenario
+  traced to it. That clip is its Part 2 entry. `bothViewports` keeps both projects'
+  footage, for an AC that is about the viewport.
+- **`offscreen`** — proved by a scenario with nothing to watch: an analytics call,
+  an attribute. It runs, it isn't filmed, and it's on the closing card.
+- **`manual`** and **`gap`** — nothing here proves it, by hand or not yet. The last
+  card names them, so nobody takes the video for the whole of the testing.
+- **`text`** is one short English line whatever language the ticket is written in.
+  The cards are drawn by ffmpeg, which doesn't join Arabic letters.
+- **`title`** is the test title with `@tags` removed, **`spec`** the file it lives
+  in, no line number. **`captions`** is keyed the same way: the journey's and each
+  `film` scenario's.
+
+Everything else in the coverage note — the other scenarios, the flows, hammer's
+cases — is neither run nor filmed here.
 
 - **Part 1** is the journey spec the 🧭 block names. No 🧭 block: say so, offer
   `/journey`, and stop — the journey is code, so it has to be written, proved and
   pushed before this preview can film it.
-- **Part 2** is every scenario the plan's `categories` names, and the **closing
-  card** every scenario under `offscreen`. Their spec files come from the coverage
-  note.
+- **A `plan.json` with no `criteria` list** predates AC-only recording, and the
+  stitcher refuses it. Rewrite it in the shape above from the ticket's ACs, the 🧭
+  block and the coverage note. The journey doesn't need to run again for that.
 - The 🧭 block says the journey was **not** green twice, or it lists a bug: stop.
   Nothing is filmed until it's fixed.
 
-The **manual** rows and the **gaps** in the 🧭 block aren't in the video. Count them
-for the output, so nobody takes the video for the whole of the testing.
+Count the `manual` and `gap` ACs, and the coverage-note scenarios the video leaves
+to the suite, for the output.
 
 Signed-in scenarios film whatever the test account shows. The video goes on a ticket
 the whole project can open, so if the auth fixture signs in as a real person rather
@@ -100,24 +150,44 @@ yarn e2e <journey spec> \
   --headed --workers=1 --reporter=list,json
 ```
 
-Part 2 and the closing card are the same command with `scenarios.json`,
-`--output=.../scenarios`, and their spec files in place of the journey, with
-`--grep` on their titles when a file holds more than the plan names.
+The AC run is the same command with `scenarios.json`, `--output=.../scenarios`, and
+only the plan's `film` and `offscreen` scenarios in place of the journey — never the
+coverage note's spec files whole. The stitcher prints the files and the grep from
+the plan:
+
+```bash
+node ~/.claude/skills/record/stitch.mjs \
+  --plan .claude/ledger/<KEY>/record/plan.json --print-run
+```
+
+```bash
+E2E_BASE_URL=<preview> E2E_VIDEO=on E2E_LOCALE=ar \
+PLAYWRIGHT_JSON_OUTPUT_FILE=.claude/ledger/<KEY>/record/scenarios.json \
+yarn e2e <files> --grep "<grep>" \
+  --project=mobile-chrome --project=desktop-chrome \
+  --output=.claude/ledger/<KEY>/record/scenarios --retries=0 \
+  --headed --workers=1 --reporter=list,json
+```
+
+The grep holds only letters, digits, spaces, dots and bars, so it's safe inside
+double quotes in any shell. `files` empty means every AC is in the journey or has no
+spec to run: skip this run and stitch from the journey alone.
 
 - **`E2E_LOCALE=ar`** — the video is Arabic, right to left. A spec that isn't about
   one language opens its pages in `sceneLocale`, which reads it; one that is — "the
-  marker is drawn in en" — keeps its own, and that is what Part 2's 🌐 Language
+  marker is drawn in en" — keeps its own, and that is what an AC about language
   plays. A spec that hard-codes a locale for no reason gets `sceneLocale` before
   filming; that's a test change, so say so.
 - **A cursor in every clip.** The journey gets it from `narrate`; a scenario file
   gets it from `test.beforeEach(({ page }) => showRecordingCursor(page))`. Add that
   line where it's missing — a Part 2 clip with taps and no cursor shows things
   happening by themselves.
-- **Hold the result for ten seconds.** Every Part 2 scenario file gets
+- **Hold the result for ten seconds.** Every file holding a `film` scenario gets
   `test.afterEach(({ page }) => holdCaseResult(page))` so QA can see the final
   state before the next card. It's a no-op outside a recording.
-- **Spotlight the proof.** Each Part 2 test calls `spotlight(locator)` after its
+- **Spotlight the proof.** Each `film` scenario calls `spotlight(locator)` after its
   key assertion, dimming the page at 20% and leaving the proved element bright.
+  Only those tests — the rest of the file isn't filmed.
   The spotlight stays during the 10-second hold, then `clearSpotlight(page)` in
   the `afterEach` removes it. QA sees exactly where to look.
 - **Badge every device action.** A test that presses back, reloads, goes
@@ -149,7 +219,7 @@ goes to the user as a question.
 
 ## 5. Red means fix, not film
 
-Anything red on the preview — the journey or a single Part 2 case — and nothing is
+Anything red on the preview — the journey or a single AC scenario — and nothing is
 stitched and nothing goes to Jira. `stitch.mjs` refuses on its own: exit code 3,
 with the failures listed.
 
@@ -165,11 +235,13 @@ video made that way tells QA the build is fine when the suite knows it isn't.
 
 ## 6. Stitch
 
-Dry-run first. Every list it prints — `failed`, `withoutVideo`, `withoutCaption`,
-`withoutCategory`, `unmatchedPlanTitles` — must be empty, and `shownInJourney` +
-`offscreen` + `remaining.scenarios` must add up to the scenario count of the report.
-A gap there is a case that fell out of the video without anyone deciding it should.
-A miss is nearly always a title with a suffix the plan's key dropped.
+Dry-run first. `failed`, `withoutVideo`, `withoutCaption` and `unproved` must be
+empty, and `inJourney` + `filmed` + `offscreen` + `manual` + `gaps` must hold every
+AC on the ticket — one missing is a criterion that fell out of the video without
+anyone deciding it should. An `unproved` entry is nearly always a plan `title` that
+doesn't match the test's title exactly. `notInPlan` is what the run picked up that
+the plan doesn't name, usually a longer title the grep also matched: it isn't
+filmed, but say so, since it ran.
 
 ```bash
 node ~/.claude/skills/record/stitch.mjs \
@@ -182,30 +254,33 @@ node ~/.claude/skills/record/stitch.mjs \
   --dry-run
 ```
 
-Then the same command without `--dry-run`.
+Then the same command without `--dry-run`. Leave `--report` out when the AC run was
+skipped.
 
-- **Short by construction, not by cutting.** Both projects still run and still
-  have to be green — this is about what gets filmed, not what gets tested.
-  Only one project's footage plays (the first one passed in,
-  `--primary-project` to name another), except a 📱 Device case, which keeps
-  both. Every Part 2 clip is trimmed to its last 60 seconds — the spotlight,
-  the assertion, the hold, and whatever setup still fits in that minute — so
-  a test that spent extra time navigating doesn't inflate the clip. No case
-  is ever dropped from the video and there is no overall length cap: the
-  journey (one 2–3 minute take) plus a handful of minute-or-less Part 2 clips
-  lands most tickets well under 10 minutes on its own, and a ticket with an
-  unusually long Part 2 list will run a little past that — expected, not a
-  bug. `stitch.mjs`'s own `seconds` in its JSON output is the actual length;
-  read it rather than assuming.
+- **Short by construction, not by cutting.** Only the journey and one scenario per
+  AC are filmed, so the length follows the ticket's AC count, not the size of the
+  suite. Both projects still run and still have to be green — this is about what
+  gets filmed, not what gets tested. Only one project's footage plays (the first
+  one passed in, `--primary-project` to name another), except an AC marked
+  `bothViewports`, which keeps both. Every Part 2 clip is trimmed to its last 60
+  seconds — the spotlight, the assertion, the hold, and whatever setup still fits
+  in that minute. No AC is ever dropped from the video and there is no overall
+  length cap: a 2–3 minute journey plus a minute or less per filmed AC lands most
+  tickets well under 10 minutes, and a ticket with an unusually long AC list will
+  run a little past that — expected, not a bug. `stitch.mjs`'s own `seconds` in
+  its JSON output is the actual length; read it rather than assuming.
 - **Every card is a slide over the app**: the screenshot the journey took with
   `captureSlideBackdrop` — the desktop one when there is one — scaled to fill,
   lightly blurred and under a black overlay, with the text on top. No screenshot:
   a frame from the end of the journey's clip. No journey: plain colour.
   `--backdrop <png>` overrides it.
-- The opening card names the two parts, the projects and the commit. Each part opens
-  with its own card; Part 2's lists its categories. Before every clip, a card with
-  the category, the project and `n of total`, the criterion, the title and the
-  caption, up for as long as it takes to read — 3 to 8 seconds.
+- The opening card names the two parts, the projects and the commit. Part 1's card
+  names the ACs the visit shows and at which step; Part 2's lists the ACs it films.
+  Before every Part 2 clip, a card with the AC, `n of total` and the project, the
+  criterion's `text` large, the caption under it and the scenario's title small,
+  up for as long as it takes to read — 3 to 8 seconds. The closing cards list the
+  `offscreen` ACs with the projects they passed on, then the `manual` and `gap`
+  ones.
 - Every clip is fitted into 1280×800 with its aspect ratio kept. H.264, no audio,
   `+faststart` so Jira can start playing before the download ends.
 - **The heading comes from the branch slug, not the Jira summary.** ffmpeg's text
@@ -213,7 +288,8 @@ Then the same command without `--dry-run`.
   as a row of disconnected letters.
 - **Exit code 2** means ffmpeg isn't installed: pass on the install line it prints
   and stop, because installing software is the user's call. **Exit code 3** is step
-  5.
+  5. **Exit code 1** with a list of ACs is the dry run's `unproved`: the video
+  would claim a criterion the run never proved, so it isn't made.
 
 ## 7. Hand off
 
@@ -222,9 +298,9 @@ format.
 
 ```markdown
 ## 🎬 record · 23 Nov
-a1b2c3d · journey 10 steps + 8 cases · 🔐 3 · 🌐 2 · 📱 2 · 🧪 1 · 3 offscreen · 6m 40s · 3 MB
+a1b2c3d · journey 10 steps · 6 ACs: 1 in the journey · 2 filmed · 1 offscreen · 4m 10s · 3 MB
 video: .claude/ledger/GG-855/record/GG-855-a1b2c3d.mp4
-manual, not filmed: 2 · gaps: 1
+not in the video: AC5 by hand · AC6 no spec · 38 coverage-note scenarios left to the suite
 ```
 
 `/update-ticket` reads `video:` from the newest 🎬 block, and only uses it when the
@@ -239,17 +315,21 @@ from scratch.
 One line, then the table:
 
 ```text
-🎬 GG-855 · journey + 8 cases + 3 offscreen · mobile + desktop · 6m 40s · 3 MB · a1b2c3d
+🎬 GG-855 · journey + 6 ACs (1 in the visit · 2 filmed · 1 offscreen · 2 not filmed) · 4m 10s · 3 MB · a1b2c3d
 ```
 
-| Part | Scenario | Category | 📱 | 🖥️ |
+| Part | AC | Proved by | 📱 | 🖥️ |
 | --- | --- | --- | --- | --- |
-| 1 | A guest in Riyadh finds a stay near them | — | 🟢 | 🟢 |
-| 2 | A refused press shows the permission toast and no marker | 🔐 Permissions | 🟢 | 🟢 |
-| ✓ | It is hidden from assistive technology | closing card | 🟢 | 🟢 |
+| 1 | AC1 | the journey, step 4 | 🟢 | 🟢 |
+| 2 | AC2 | a refused press shows the permission toast and no marker | 🟢 | 🟢 |
+| 2 | AC3 | the marker keeps its size at every zoom · both filmed | 🟢 | 🟢 |
+| ✓ | AC4 | the locate button is announced as find my location | 🟢 | 🟢 |
+| ✋ | AC5 | by hand | — | — |
+| ⚠️ | AC6 | no spec yet | — | — |
 
-Then the video path, the manual rows and the gaps the video doesn't show.
+Then the video path, the gaps, and how many coverage-note scenarios the video leaves
+to the suite.
 
 End with one bold line, fresh each time, such as
-**🎬 One evening on the map and eight edge cases, all green on tape.** or
+**🎬 One evening on the map and every criterion, all green on tape.** or
 **🔴 The journey broke at step 7 on the preview. Nothing filmed — fix first.**

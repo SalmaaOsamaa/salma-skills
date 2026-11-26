@@ -229,9 +229,9 @@ before fit and selfie because the journey is code the cold read should see. It i
 also the first part of the video `/done` films on the preview, so it has to be in
 the branch before the push.
 
-It is given the coverage note and hammer's cases, so it can sort everything the
-visit doesn't reach into Part 2's categories without re-reading the ticket's whole
-history.
+It is given the coverage note, so it can map each acceptance criterion to a step of
+the visit or the one scenario that proves it — the only things `/record` films —
+without re-reading the ticket's whole history.
 
 - A step that fails because the app is wrong is 🟥 and the quest stops here, same as
   stages 3 and 4. It is usually the most valuable red in the run, because it is the
@@ -300,7 +300,7 @@ it still passes.
 | 🌍 | Copy | 3 strings moved · 1 RTL fix |
 | 🧪 | Tests | 17 scenarios · 31 flows · 5 journeys · 52 executed · 6 manual |
 | 🔨 | Hammer | 38 cases · 34 held · 3 🐛 · 1 ✋ |
-| 🧭 | Journey | 11 steps · green twice · 9 cases for Part 2 · 1 gap |
+| 🧭 | Journey | 11 steps · green twice · 6 ACs mapped · 1 gap |
 | 🩺 | Fit | a11y 2 🔴 · perf +186 kB · seo 1 🔴 · cache 1 🔴 · 9 crashes hardened |
 | 🤳 | Selfie | 3 found · 2 fixed · 1 declined |
 

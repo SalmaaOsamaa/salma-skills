@@ -355,9 +355,9 @@ many as the machine can spare> --reporter=list,json`, trace `on-first-retry`. It
 comes back with the count, or one line per failure saying whether the test or the
 app is the wrong one, read from the report and the trace rather than watched live.
 
-`/record` still runs its own pass of the cases that made it into the video
-`--headed --workers=1`, slowMo and all — that's the one watched moment this skill
-feeds, not this stage.
+Hammer's cases aren't in the video: `/record` runs and films only the journey and
+one scenario per acceptance criterion, `--headed --workers=1`, slowMo and all. This
+run, and CI after it, is the proof these cases get.
 
 - 🔴 because the app is wrong: it stays 🔴. Name the case, the catalogue number and
   the oracle it broke, and offer `/regress` — which writes the test first, fixes the

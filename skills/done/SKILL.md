@@ -55,8 +55,8 @@ Badges, when earned:
 - 🆕 **Opening move**: the ticket got "This ticket is ready to be tested."
 - 🔁 **Round two**: the ticket got "The required changes have been deployed…"
 - 💨 **Smoke-tested**: the smoke test ran and came back clean.
-- 🎬 **On tape**: the journey and every case passed on the preview, and the video
-  went on the ticket.
+- 🎬 **On tape**: the journey and every AC scenario passed on the preview, and the
+  video went on the ticket.
 
 ## 1. Branch
 
@@ -162,21 +162,22 @@ describes.
 ## 8. Record
 
 Run the **record** skill on the preview. It films the guest journey `/prove` wrote,
-then the cases a normal visit can't show, on mobile and desktop, in a window you
-watch, and leaves the video in the ledger's 🎬 block for the next stage. Don't ask
-first — this stage is why the preview was waited for.
+then one scenario for each acceptance criterion the visit didn't show — never the
+rest of the suite — on mobile and desktop, in a window you watch, and leaves the
+video in the ledger's 🎬 block for the next stage. Don't ask first — this stage is
+why the preview was waited for.
 
 - No 🧭 block in the ledger: mark it ⏭️, say
   `no journey for <KEY> — /journey writes it, then push`, and carry on. The ticket
   gets the links without a video.
 - ffmpeg isn't installed: ⏭️, with the install line record printed.
 - **Anything goes red on the preview: 🟥, and the quest stops here, before Jira.**
-  A red journey or case on the build QA is about to get is a bug handed to QA, not
+  A red journey or AC on the build QA is about to get is a bug handed to QA, not
   a video to post. Show it, offer `/repro` and `/regress`, and say that `/done`
   picks up right here once the fix is pushed and the new preview is live.
 
 Print the wait line while it runs, since it takes minutes:
-`🟩🟩🟩🟩🟩🟩🟩🟨⬜  8/9 🎬 Filming the journey and 9 cases on mobile and desktop…`
+`🟩🟩🟩🟩🟩🟩🟩🟨⬜  8/9 🎬 Filming the journey and 6 ACs on mobile and desktop…`
 
 ## 9. Update the ticket
 
@@ -202,7 +203,7 @@ End with the scoreboard:
 | 🤖 | Gemini | 3 comments |
 | 🔍 | Review | 2 fixed · 1 declined |
 | 🌐 | Preview | [Open preview](<preview-url>) |
-| 🎬 | Record | journey + 9 cases · 6m 40s |
+| 🎬 | Record | journey + 6 ACs · 4m 10s |
 | 🎫 | Jira | Posted on GG-732 with the recording |
 
 🏅 🛡️ Bouncer · 🔁 Round two · 🎬 On tape

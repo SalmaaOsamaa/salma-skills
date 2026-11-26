@@ -24,6 +24,9 @@ const FONT_CANDIDATES = [
 ];
 const ENCODE = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-an'];
 const EXIT = { usage: 1, missingTool: 2, redRun: 3 };
+const PROOFS = ['journey', 'film', 'offscreen', 'manual', 'gap'];
+const RUN_PROOFS = ['film', 'offscreen'];
+const NOT_FILMED_REASON = { manual: 'check by hand', gap: 'no spec yet' };
 
 const exitWith = (message, code = EXIT.usage) => {
   process.stderr.write(`${message}\n`);
@@ -41,9 +44,56 @@ const { values: args } = parseArgs({
     backdrop: { type: 'string' },
     font: { type: 'string' },
     'primary-project': { type: 'string' },
-    'dry-run': { type: 'boolean', default: false }
+    'dry-run': { type: 'boolean', default: false },
+    'print-run': { type: 'boolean', default: false }
   }
 });
+
+const readPlan = path => {
+  if (!path) exitWith('--plan <plan.json> is required: it names the acceptance criteria the video films');
+  if (!existsSync(path)) exitWith(`No plan at ${path}`);
+  const plan = JSON.parse(readFileSync(path, 'utf8'));
+  if (!Array.isArray(plan.criteria)) {
+    exitWith(
+      `${path} has no criteria list, so it predates AC-only recording. Rewrite it in the shape record's step 2 gives.`
+    );
+  }
+  const malformed = plan.criteria.filter(
+    criterion =>
+      !criterion.id ||
+      !criterion.text ||
+      !PROOFS.includes(criterion.proof) ||
+      (RUN_PROOFS.includes(criterion.proof) && (!criterion.title || !criterion.spec))
+  );
+  if (malformed.length > 0) {
+    exitWith(
+      [
+        `Every criterion needs id, text and proof (${PROOFS.join(' | ')}), and a title and spec when the proof is ${RUN_PROOFS.join(' or ')}:`,
+        ...malformed.map(criterion => `  ${JSON.stringify(criterion)}`)
+      ].join('\n')
+    );
+  }
+  return { captions: plan.captions ?? {}, criteria: plan.criteria };
+};
+
+const plan = readPlan(args.plan);
+const criteriaProvedBy = proof => plan.criteria.filter(criterion => criterion.proof === proof);
+const criteriaToRun = plan.criteria.filter(criterion => RUN_PROOFS.includes(criterion.proof));
+const asShellSafeGrep = title => title.trim().replace(/[^A-Za-z0-9 ]/g, '.');
+
+if (args['print-run']) {
+  process.stdout.write(
+    `${JSON.stringify(
+      {
+        files: [...new Set(criteriaToRun.map(criterion => criterion.spec))],
+        grep: criteriaToRun.map(criterion => asShellSafeGrep(criterion.title)).join('|')
+      },
+      null,
+      2
+    )}\n`
+  );
+  process.exit(0);
+}
 
 if (!args.report?.length && !args.journey?.length) {
   exitWith('Pass at least one --journey or --report <playwright json report>, in the order to play them');
@@ -93,53 +143,34 @@ const readReport = path => {
   return tests;
 };
 
-const readPlan = path => {
-  if (!path) return { captions: {}, shownInJourney: [], categories: {}, offscreen: [], manual: [] };
-  if (!existsSync(path)) exitWith(`No plan at ${path}`);
-  const plan = JSON.parse(readFileSync(path, 'utf8'));
-  return {
-    captions: plan.captions ?? {},
-    shownInJourney: plan.shownInJourney ?? [],
-    categories: plan.categories ?? {},
-    offscreen: plan.offscreen ?? [],
-    manual: plan.manual ?? []
-  };
-};
-
-const plan = readPlan(args.plan);
-const enrich = test => ({
-  ...test,
-  caption: plan.captions[test.title] ?? '',
-  category: plan.categories[test.title] ?? ''
-});
-const journeyTests = (args.journey ?? []).flatMap(readReport).map(enrich);
-const reportTests = (args.report ?? []).flatMap(readReport).map(enrich);
+const withCaption = test => ({ ...test, caption: plan.captions[test.title] ?? '' });
+const journeyTests = (args.journey ?? []).flatMap(readReport).map(withCaption);
+const reportTests = (args.report ?? []).flatMap(readReport).map(withCaption);
 const allTests = [...journeyTests, ...reportTests];
 
-const shownInJourney = new Set(plan.shownInJourney);
-const offscreen = new Set(plan.offscreen);
-const categoryOrder = [...new Set(Object.values(plan.categories))];
 const projectOrder = [...new Set(allTests.map(test => test.project))];
-const inProjectOrder = tests => projectOrder.flatMap(project => tests.filter(test => test.project === project));
-const inCategoryOrder = tests =>
-  [...categoryOrder, ''].flatMap(category => inProjectOrder(tests.filter(test => test.category === category)));
+const primaryProject = args['primary-project'] ?? projectOrder[0];
+const passed = test => test.status === 'passed';
 const hasVideo = test => test.videos.length > 0;
 const scenarioKey = test => `${test.file}:${test.line}:${test.title}`;
-const countScenarios = tests => new Set(tests.map(scenarioKey)).size;
+const inProjectOrder = tests => projectOrder.flatMap(project => tests.filter(test => test.project === project));
+const groupByScenario = tests => [
+  ...tests
+    .reduce((groups, test) => groups.set(scenarioKey(test), [...(groups.get(scenarioKey(test)) ?? []), test]), new Map())
+    .values()
+];
 
-const primaryProject = args['primary-project'] ?? projectOrder[0];
-const isDeviceCategory = category => /device/i.test(category ?? '');
-const dedupeByProject = tests => {
-  const groups = new Map();
-  for (const test of tests) {
-    const key = scenarioKey(test);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(test);
-  }
-  return [...groups.values()].flatMap(group =>
-    isDeviceCategory(group[0].category) ? group : [group.find(test => test.project === primaryProject) ?? group[0]]
-  );
-};
+const footageOf = (tests, bothViewports = false) =>
+  groupByScenario(tests).flatMap(group => {
+    const watchable = group.filter(passed);
+    if (bothViewports) return inProjectOrder(watchable);
+    const primary = watchable.find(test => test.project === primaryProject) ?? watchable[0];
+    return primary ? [primary] : [];
+  });
+
+const testsFor = criterion => reportTests.filter(test => test.title === criterion.title);
+const isProved = criterion =>
+  criterion.proof === 'journey' ? journeyTests.some(passed) : testsFor(criterion).some(passed);
 
 const runTool = (tool, toolArgs, cwd) => {
   const run = spawnSync(tool, ['-hide_banner', '-loglevel', 'error', ...toolArgs], { cwd, encoding: 'utf8' });
@@ -162,66 +193,69 @@ const readingSeconds = (text, max = CARD_SECONDS.max) => {
   return Math.min(max, Math.max(min, base + countWords(text) / wordsPerSecond));
 };
 
-const journeyClips = inProjectOrder(dedupeByProject(journeyTests.filter(hasVideo)));
+const journeyFootage = footageOf(journeyTests);
+const journeyClips = journeyFootage.filter(hasVideo);
 
-const candidatePart2 = inCategoryOrder(
-  dedupeByProject(reportTests.filter(test => hasVideo(test) && !shownInJourney.has(test.title) && !offscreen.has(test.title)))
+const filmedFootage = criteriaProvedBy('film').map(criterion => ({
+  criterion,
+  footage: footageOf(testsFor(criterion), criterion.bothViewports === true)
+}));
+const filmedCriteria = filmedFootage.filter(({ footage }) => footage.some(hasVideo));
+const criterionClips = filmedCriteria.flatMap(({ criterion, footage }, index) =>
+  footage.filter(hasVideo).map(test => ({
+    ...test,
+    acceptance: criterion,
+    position: { index: index + 1, total: filmedCriteria.length },
+    trimSeconds: Math.max(0, clipSeconds(test) - MAX_SCENARIO_CLIP_SECONDS)
+  }))
 );
 
-const remainingClips = candidatePart2.map(test => {
-  const rawDuration = clipSeconds(test);
-  const trimSeconds = rawDuration > MAX_SCENARIO_CLIP_SECONDS ? rawDuration - MAX_SCENARIO_CLIP_SECONDS : 0;
-  return { ...test, trimSeconds };
-});
+const played = [...journeyClips, ...criterionClips];
+const namedTitles = new Set(criteriaToRun.map(criterion => criterion.title));
 
-const offscreenTests = reportTests.filter(test => offscreen.has(test.title));
-const played = [...journeyClips, ...remainingClips];
-
-const failed = allTests.filter(test => test.status !== 'passed' && test.status !== 'skipped');
-const withoutVideo = allTests.filter(test => !hasVideo(test) && !offscreen.has(test.title));
-const withoutCaption = args.plan ? played.filter(test => !test.caption) : [];
-const withoutCategory = journeyClips.length > 0 ? remainingClips.filter(test => !test.category) : [];
-const knownTitles = new Set(allTests.map(test => test.title));
-const unmatchedPlanTitles = [
-  ...new Set([...shownInJourney, ...offscreen, ...Object.keys(plan.captions), ...Object.keys(plan.categories)])
-].filter(title => !knownTitles.has(title));
+const failed = allTests.filter(test => !passed(test) && test.status !== 'skipped');
+const withoutVideo = [...journeyFootage, ...filmedFootage.flatMap(({ footage }) => footage)].filter(
+  test => !hasVideo(test)
+);
+const withoutCaption = played.filter(test => !test.caption);
+const unproved = plan.criteria.filter(
+  criterion => ['journey', ...RUN_PROOFS].includes(criterion.proof) && !isProved(criterion)
+);
+const notInPlan = groupByScenario(reportTests.filter(test => !namedTitles.has(test.title))).map(group => group[0]);
 
 const describeTest = test => ({
   project: test.project,
-  ...(test.category ? { category: test.category } : {}),
   criterion: test.criterion,
   title: test.title,
   status: test.status,
   ...(test.failedStep ? { failedStep: test.failedStep } : {}),
   spec: `${test.file}:${test.line}`
 });
+const describeCriterion = criterion =>
+  `${criterion.id} · ${criterion.proof === 'journey' ? 'the journey' : criterion.title}`;
+const idsProvedBy = proof => criteriaProvedBy(proof).map(criterion => criterion.id);
 
 const summary = {
-  scenarios: countScenarios(allTests),
-  journey: { scenarios: countScenarios(journeyClips), clips: journeyClips.length },
-  remaining: { scenarios: countScenarios(remainingClips), clips: remainingClips.length },
-  shownInJourney: countScenarios(reportTests.filter(test => shownInJourney.has(test.title))),
-  offscreen: countScenarios(offscreenTests),
-  manual: plan.manual.length,
-  categories: Object.fromEntries(
-    categoryOrder.map(category => [
-      category,
-      countScenarios(remainingClips.filter(test => test.category === category))
-    ])
-  ),
+  criteria: plan.criteria.length,
+  inJourney: idsProvedBy('journey'),
+  filmed: idsProvedBy('film'),
+  offscreen: idsProvedBy('offscreen'),
+  manual: idsProvedBy('manual'),
+  gaps: idsProvedBy('gap'),
+  clips: { journey: journeyClips.length, criteria: criterionClips.length },
   projects: projectOrder,
   primaryProject,
   failed: failed.map(describeTest),
   withoutVideo: withoutVideo.map(describeTest),
   withoutCaption: withoutCaption.map(describeTest),
-  withoutCategory: withoutCategory.map(describeTest),
-  unmatchedPlanTitles
+  unproved: unproved.map(describeCriterion),
+  notInPlan: notInPlan.map(describeTest)
 };
 
 if (args['dry-run']) {
   const order = [
     ...journeyClips.map(test => ({ part: 1, ...describeTest(test) })),
-    ...remainingClips.map(test => ({ part: 2, ...describeTest(test) }))
+    ...criterionClips.map(test => ({ part: 2, ac: test.acceptance.id, ...describeTest(test) }))
   ];
   process.stdout.write(`${JSON.stringify({ ...summary, order }, null, 2)}\n`);
   process.exit(0);
@@ -234,6 +268,15 @@ if (failed.length > 0) {
   exitWith(
     [`${failed.length} failed. A red run is fixed, not filmed:`, ...lines].join('\n'),
     EXIT.redRun
+  );
+}
+
+if (unproved.length > 0) {
+  exitWith(
+    [
+      'These criteria have no passing test in the reports, so the video would claim what the run never proved:',
+      ...unproved.map(criterion => `  ${describeCriterion(criterion)}`)
+    ].join('\n')
   );
 }
 
@@ -261,7 +304,7 @@ const small = text => wrap(text, WRAP_AT * 1.6).map(line => ({ text: line, size:
 const medium = text => wrap(text, WRAP_AT * 1.35).map(line => ({ text: line, size: 28, alpha: 0.92 }));
 const large = text => wrap(text, WRAP_AT).map(line => ({ text: line, size: 40, alpha: 1 }));
 const gap = () => [{ text: '', size: 16, alpha: 0 }];
-const plural = (count, word) => `${count} ${count === 1 ? word : `${word}s`}`;
+const acceptanceCriteria = count => `${count} acceptance ${count === 1 ? 'criterion' : 'criteria'}`;
 const sentenceCase = text => text.charAt(0).toUpperCase() + text.slice(1);
 
 const BACKDROP_FILE = 'backdrop.png';
@@ -343,12 +386,11 @@ const positionsInProject = clips =>
     })
   );
 
-const addScenario = (test, { index, total }) => {
+const addJourneyClip = (test, { index, total }) => {
   const position = total > 1 ? ` · ${index} of ${total}` : '';
-  const category = test.category ? `${test.category} · ` : '';
   addCard(
     [
-      ...small(`${category}${test.project}${position}`),
+      ...small(`${test.project}${position}`),
       ...gap(),
       ...(test.criterion ? small(test.criterion) : []),
       ...large(sentenceCase(test.title)),
@@ -357,25 +399,40 @@ const addScenario = (test, { index, total }) => {
     BACKGROUND.scenario,
     readingSeconds(`${test.title} ${test.caption}`)
   );
-  for (const video of test.videos) addClip(video, test.trimSeconds ?? 0);
+  for (const video of test.videos) addClip(video);
+};
+
+const addCriterionClip = test => {
+  const { acceptance, position } = test;
+  addCard(
+    [
+      ...small(`${acceptance.id} · ${position.index} of ${position.total} · ${test.project}`),
+      ...gap(),
+      ...large(sentenceCase(acceptance.text)),
+      ...(test.caption ? [...gap(), ...gap(), ...medium(test.caption)] : []),
+      ...gap(),
+      ...small(sentenceCase(test.title))
+    ],
+    BACKGROUND.scenario,
+    readingSeconds(`${acceptance.text} ${test.caption}`)
+  );
+  for (const video of test.videos) addClip(video, test.trimSeconds);
 };
 
 const projectsOf = tests => [...new Set(tests.map(test => test.project))];
 const hasJourney = journeyClips.length > 0;
-const partTwoTitle = "Part 2 · What a normal visit can't show";
+const journeyMoments = criteriaProvedBy('journey').map(criterion =>
+  criterion.step ? `${criterion.id} at step ${criterion.step}` : criterion.id
+);
 
 addCard(
   [
     ...large(args.heading),
     ...gap(),
-    ...(hasJourney
-      ? [
-          ...small("Part 1 · A guest's visit"),
-          ...(remainingClips.length > 0
-            ? small(`Part 2 · ${plural(countScenarios(remainingClips), 'case')} a normal visit can't show`)
-            : [])
-        ]
-      : small(plural(countScenarios(played), 'scenario'))),
+    ...(hasJourney ? small("Part 1 · A guest's visit") : []),
+    ...(filmedCriteria.length > 0
+      ? small(`${hasJourney ? 'Part 2 · ' : ''}${acceptanceCriteria(filmedCriteria.length)}`)
+      : []),
     ...small(projectOrder.join(' then ')),
     ...(args.commit ? small(`commit ${args.commit}`) : [])
   ],
@@ -388,38 +445,37 @@ if (hasJourney) {
     [
       ...large("Part 1 · A guest's visit"),
       ...gap(),
-      ...small(`One visit, start to finish, on ${projectsOf(journeyClips).join(' then ')}`)
+      ...small(`One visit, start to finish, on ${projectsOf(journeyClips).join(' then ')}`),
+      ...(journeyMoments.length > 0 ? small(`Shows ${journeyMoments.join(' · ')}`) : [])
     ],
     BACKGROUND.heading,
-    SECTION_CARD_SECONDS
+    Math.max(SECTION_CARD_SECONDS, readingSeconds(journeyMoments.join(' ')))
   );
   const journeyPositions = positionsInProject(journeyClips);
-  for (const test of journeyClips) addScenario(test, journeyPositions.get(test));
+  for (const test of journeyClips) addJourneyClip(test, journeyPositions.get(test));
 }
 
-if (remainingClips.length > 0) {
+if (criterionClips.length > 0) {
   if (hasJourney) {
-    const categories = categoryOrder.filter(category => remainingClips.some(test => test.category === category));
     addCard(
       [
-        ...large(partTwoTitle),
+        ...large('Part 2 · The acceptance criteria'),
         ...gap(),
-        ...small(plural(countScenarios(remainingClips), 'case')),
-        ...(categories.length > 0 ? small(categories.join(' · ')) : [])
+        ...small(filmedCriteria.map(({ criterion }) => criterion.id).join(' · '))
       ],
       BACKGROUND.heading,
       SECTION_CARD_SECONDS
     );
   }
-  const remainingPositions = positionsInProject(remainingClips);
-  for (const test of remainingClips) addScenario(test, remainingPositions.get(test));
+  for (const test of criterionClips) addCriterionClip(test);
 }
 
-if (offscreenTests.length > 0) {
-  const scenarios = [...new Map(offscreenTests.map(test => [scenarioKey(test), test])).values()];
-  const passedOn = scenario =>
-    offscreenTests.filter(test => scenarioKey(test) === scenarioKey(scenario)).map(test => test.project);
-  const items = scenarios.map(scenario => `${sentenceCase(scenario.title)} · passed on ${passedOn(scenario).join(', ')}`);
+const offscreenCriteria = criteriaProvedBy('offscreen');
+if (offscreenCriteria.length > 0) {
+  const passedOn = criterion => projectsOf(inProjectOrder(testsFor(criterion).filter(passed)));
+  const items = offscreenCriteria.map(
+    criterion => `${criterion.id} · ${sentenceCase(criterion.text)} · passed on ${passedOn(criterion).join(', ')}`
+  );
   addCard(
     [...large('Checked in this run, not visible on screen'), ...gap(), ...items.flatMap(item => [...medium(item), ...gap()])],
     BACKGROUND.heading,
@@ -427,15 +483,15 @@ if (offscreenTests.length > 0) {
   );
 }
 
-if (plan.manual.length > 0) {
+const notFilmedCriteria = plan.criteria.filter(criterion => Object.hasOwn(NOT_FILMED_REASON, criterion.proof));
+if (notFilmedCriteria.length > 0) {
+  const items = notFilmedCriteria.map(
+    criterion => `${criterion.id} · ${sentenceCase(criterion.text)} · ${NOT_FILMED_REASON[criterion.proof]}`
+  );
   addCard(
-    [
-      ...large('Not in this video · check by hand'),
-      ...gap(),
-      ...plan.manual.flatMap(item => [...medium(item), ...gap()])
-    ],
+    [...large('Not in this video'), ...gap(), ...items.flatMap(item => [...medium(item), ...gap()])],
     BACKGROUND.heading,
-    readingSeconds(plan.manual.join(' '), LIST_CARD_MAX_SECONDS)
+    readingSeconds(items.join(' '), LIST_CARD_MAX_SECONDS)
   );
 }
 

@@ -103,17 +103,18 @@ one test that doesn't: a real visit — land, search, pick dates, a filter, open
 and close it, come back — with the ticket's moments happening inside it, or for a
 bug, the reporter's path with the moment it used to break now asserting it doesn't.
 It runs at a person's pace with a one-line caption bar when filmed, and at full speed
-on every PR. Everything the visit can't reach is sorted into categories — 🔐
-permissions, 📶 network, 👤 session, ↩️ interruptions, 🌐 language, 📱 device, 📭
-data, 🧪 experiments, 👆 repeats — and a case only makes the list when it traces back
-to the ticket. It runs inside `/prove`, after hammer, because the journey is code
+on every PR. Every acceptance criterion is then mapped once — to a step of the
+visit, or to the one scenario that proves it most directly — and that map is all the
+video will show. It runs inside `/prove`, after hammer, because the journey is code
 the PR has to carry.
 
 Once the preview is live, `/record` films it, in Arabic and right to left, with a
-pointer cursor gliding to every tap: Part 1 is the journey, Part 2 the cases by
-category, each after a card saying in plain words what it sets up and checks, and a
-closing card lists what passed but can't be seen on screen. Every card is a slide
-over a darkened screenshot of the page the video is about.
+pointer cursor gliding to every tap: Part 1 is the journey, Part 2 one clip per AC
+the visit didn't show, each after a card naming the criterion, and the closing cards
+list the ACs that passed but can't be seen on screen and the ones left to a person.
+Only the journey and those AC scenarios are run and filmed — the rest of the suite
+is proved on every PR, not put on tape. Every card is a slide over a darkened
+screenshot of the page the video is about.
 `stitch.mjs` joins it into one MP4 and `/update-ticket` plays it inside the same
 comment as the links. It films green runs only — a red journey or case on the
 preview stops `/done` before Jira, because that is a bug to fix, not a video to

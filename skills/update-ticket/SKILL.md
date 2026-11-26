@@ -136,15 +136,15 @@ A markdown body can't carry a video, so this one goes as HTML, with
 <p><span data-type="mention" data-user-id="712020:52dd00c0-37a0-4dc7-a572-1dff460b6063">@Samah Hamed</span> <first line></p>
 <p>Preview: <a href="<preview-url>"><preview-url></a></p>
 <p>PR: <a href="<pr-url>"><pr-url></a></p>
-<p>Recording: a guest's visit and <n> more cases on mobile and desktop, commit <short sha></p>
+<p>Recording: a guest's visit and <n> acceptance criteria, commit <short sha></p>
 <figure data-type="media-single" data-layout="center" data-width="100" data-width-type="percentage"><div data-type="media" data-media-type="file" data-id="<fileId>" data-collection="<collection>" data-alt="<KEY>-<short sha>.mp4"></div></figure>
 ```
 
 - The mention node is the HTML form of `[~accountid:...]`. Same account ID, and
   never her name typed in its place.
 - The link text is the full URL, so the comment reads the same as the markdown one.
-- `<n>` is the Part 2 case count from the 🎬 block, not the clip count. Each case
-  plays once per viewport.
+- `<n>` is the count of ACs the video shows on screen — in the journey plus
+  filmed — from the 🎬 block, not the clip count.
 
 ### Replace the recording
 

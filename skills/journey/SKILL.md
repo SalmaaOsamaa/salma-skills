@@ -1,6 +1,6 @@
 ---
 name: journey
-description: Write the guest journey for a ticket before it is recorded — one realistic visit where a person searches, filters, opens stays and moves around the app the way they really would, with the ticket's feature (or, for a bug, the path that used to break) happening inside that visit. Writes it as a narrated Playwright spec that runs at a person's pace when filmed, proves it green, and sorts every other case the ticket owes into the categories a normal visit can't show, for /record. Use when the user asks for a user journey, a realistic flow, a demo path, or what the video should show.
+description: Write the guest journey for a ticket before it is recorded — one realistic visit where a person searches, filters, opens stays and moves around the app the way they really would, with the ticket's feature (or, for a bug, the path that used to break) happening inside that visit. Writes it as a narrated Playwright spec that runs at a person's pace when filmed, proves it green, and maps every acceptance criterion to what proves it — a step of the visit, or the one scenario /record films for it — so the video is the journey and the ACs and nothing else. Use when the user asks for a user journey, a realistic flow, a demo path, or what the video should show.
 argument-hint: "<ticket key> [entry page]"
 ---
 
@@ -19,9 +19,13 @@ and it is the one test that walks the feature the way nobody writes a scenario.
 the visit       a guest arrives, searches, filters, browses, opens a stay,
                 comes back, carries on — real data, real pace, a caption per step
 the ticket      woven in where a real guest would meet it, every moment asserted
-the rest        each case the visit can't reach, sorted into a category and
-                traced to the ticket — Part 2 of the video
+the ACs         every criterion mapped once — to a step of the visit, or to the
+                one scenario that proves it, which is Part 2 of the video
 ```
+
+The rest of the coverage note — the other scenarios, the flows, hammer's cases —
+stays out of the video. It's proved on every PR; filming it is what turns a
+ten-minute video into an hour.
 
 ## 1. Send the scout
 
@@ -42,8 +46,8 @@ conventions — is read by a **journey-scout**, not here. Send one, with:
 - the folder to copy this repo's e2e conventions from;
 - its own dump path, `.claude/ledger/<KEY>/journey-draft.md`.
 
-It comes back having read the rest, drawn the visit, sorted everything else into
-Part 2's categories, and written the spec file and `plan.json` already — the work
+It comes back having read the rest, drawn the visit, mapped every AC, and written
+the spec file and `plan.json` already — the work
 in stages below is proving what it wrote, not re-deriving it.
 
 ## 2. Spot-check what it drew
@@ -55,9 +59,10 @@ read them before you run anything, against the rules it was briefed on:
   actions before the ticket's own moments, carries on past them rather than
   ending there, and never creates, pays for or stubs anything. Eight to fourteen
   steps, each asserting something, including that nothing else was left open.
-- **The sort** only puts a Part 2 category in if the ticket actually touches it —
-  except 🌐 Language, which always applies — and every gap it names is a real
-  promise with no spec behind it, not padding.
+- **The AC map** has every AC on the ticket exactly once. A `film` AC names the
+  one scenario that proves it most directly — never two, and never a scenario
+  that isn't tracing an AC. An AC the visit already asserts is `journey`, not
+  filmed twice. Every `gap` is a real criterion with no spec behind it.
 - **The spec** matches this repo's own conventions (selectors, test ids, the
   person's-pace helpers from `narration.ts`), randomises its choices so no two
   recordings look the same, and branches mobile and desktop rather than
@@ -95,19 +100,25 @@ goes to the user as a question with the evidence, not as a bug.
 ## 4. Hand off
 
 `plan.json` is already written, at `.claude/ledger/<KEY>/record/plan.json` — what
-`/record` stitches from. Spot-check it the way stage 2 says: every scenario the
-coverage note lists is in exactly one of `shownInJourney`, `categories` or
-`offscreen`, or on the manual list.
+`/record` runs and stitches from, in the shape its step 2 gives. Spot-check it the
+way stage 2 says, and that each `film` and `offscreen` title is the test's title
+exactly, with `@tags` removed. Then check it against the stitcher, which refuses a
+malformed plan and prints exactly what the recording will run:
+
+```bash
+node ~/.claude/skills/record/stitch.mjs \
+  --plan .claude/ledger/<KEY>/record/plan.json --print-run
+```
 
 Copy the scout's `## Journey section` block from its dump into the coverage note
-as-is — the guest line, the visit table, the sort and the gaps — because QA reads
+as-is — the guest line, the visit table, the AC map and the gaps — because QA reads
 that file, not the dump. Then append the 🧭 block to the ledger:
 
 ```markdown
 ## 🧭 journey · 23 Nov
 10 steps · mobile + desktop · green twice · e2e/map/GG-855-guest-journey.spec.ts
-in the journey: 4 · Part 2: 🔐 3 · 🌐 2 · 📱 2 · 🧪 1 · closing card: 3 · manual: 2
-gaps: position unavailable and timeout feedback has no spec
+6 ACs · in the journey: AC1 · filmed: AC2 AC3 · offscreen: AC4 · by hand: AC5 · gap: AC6
+gaps: AC6, timeout feedback has no spec
 plan: .claude/ledger/GG-855/record/plan.json
 ```
 
@@ -116,13 +127,13 @@ plan: .claude/ledger/GG-855/record/plan.json
 One line, then the visit:
 
 ```text
-🧭 GG-855 · 10 steps · 4 cases in the visit · 8 in Part 2 · 3 on the closing card · 1 gap
+🧭 GG-855 · 10 steps · 6 ACs · 1 in the visit · 2 to film · 1 offscreen · 1 by hand · 1 gap
 ```
 
 | # | The guest… | Proves |
 | --- | --- | --- |
 
-Then Part 2 by category, the closing card, the manual rows and the gaps.
+Then the AC map — each AC and what proves it — and the gaps.
 
 End with one bold line, fresh each time, such as
 **🧭 One evening on the map, ten steps, green twice. Ready for the camera.** or
