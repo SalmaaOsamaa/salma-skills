@@ -1,4 +1,4 @@
-# salma-skills
+# salma-skills :magic_wand:
 
 My Claude Code setup — coding style and skills — so every machine works the same way.
 
