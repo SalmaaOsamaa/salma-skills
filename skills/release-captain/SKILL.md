@@ -18,7 +18,7 @@ That is the whole skill. Nothing else to do — the watcher runs in the backgrou
 
 ## What the script does
 
-1. **Registers a Windows Scheduled Task** (`GathernReleaseCaptain`) that fires every 5 minutes and stops itself automatically at 4:00 PM today.
+1. **Registers a Windows Scheduled Task** (`GathernReleaseCaptain`) that fires every 5 minutes and stops itself automatically at 3:30 PM Cairo time today.
 
 2. **Every 5 minutes** it checks GitHub for PRs merged into `staging` since the watcher started. For each new PR it:
    - Resolves the developer's display name from their GitHub login.
