@@ -2,7 +2,7 @@
 name: release
 description: Release staging to main — open or refresh the release PR with every ticket in it and its Jira link, and warn about tickets that aren't signed off. Shown as a quest, like /done.
 disable-model-invocation: true
-argument-hint: "[version, like v5.12.0]"
+argument-hint: "[b] [version, like v5.12.0]"
 ---
 
 # Release
@@ -11,6 +11,18 @@ Take what's on `staging` to `main` as a release PR.
 
 Jira moves the tickets to Done by itself once the release merges. This skill never
 changes a ticket's status — it only reads them.
+
+## Repo selection
+
+If `$ARGUMENTS` starts with `b` (i.e. `/release b` or `/release b v5.12.0`):
+- Target repo: `gathernHolding/GathernAppBusiness`
+- Strip the leading `b` (and any space after it) from `$ARGUMENTS` before treating
+  the rest as the version.
+- Use `--repo gathernHolding/GathernAppBusiness` on every `gh` command.
+- Skip `git fetch origin` — use the GitHub API only (no local clone assumed).
+
+Otherwise target the current repo (`gathernHolding/GathernApp`) and use local git
+as normal.
 
 ## Quest board
 
@@ -38,6 +50,7 @@ After each stage, and when one waits on the user, one progress line:
 
 ## 1. Scan
 
+For **GathernApp** (no `b`):
 1. `git fetch origin main staging`.
 2. What `staging` has that `main` doesn't:
    `gh api repos/<owner>/<repo>/compare/main...staging --jq '.commits[] | .commit.message | split("\n")[0]'`.
@@ -45,6 +58,11 @@ After each stage, and when one waits on the user, one progress line:
 3. Nothing ahead: say `staging and main are level, nothing to ship` and stop.
 4. An open release PR (`gh pr list --base main --head staging --state open`): refresh
    it instead of opening a new one.
+
+For **GathernAppBusiness** (`b`):
+1. `gh api repos/gathernHolding/GathernAppBusiness/compare/main...staging --jq '.commits[] | .commit.message | split("\n")[0]'`.
+2. Nothing ahead: say `staging and main are level on GathernAppBusiness, nothing to ship` and stop.
+3. An open release PR (`gh pr list --repo gathernHolding/GathernAppBusiness --base main --head staging --state open`): refresh it instead of opening a new one.
 
 ## 2. Tickets
 
@@ -81,8 +99,13 @@ way the update-ticket skill does. Read each ticket with the Atlassian MCP
 
 Show the summary table and the title, and wait for the go-ahead. Then:
 
+For **GathernApp**:
 - New: `gh pr create --base main --head staging --title '<title>' --body-file <file>`.
 - Open already: `gh pr edit <n> --title '<title>' --body-file <file>`.
+
+For **GathernAppBusiness** (`b`):
+- New: `gh pr create --repo gathernHolding/GathernAppBusiness --base main --head staging --title '<title>' --body-file <file>`.
+- Open already: `gh pr edit <n> --repo gathernHolding/GathernAppBusiness --title '<title>' --body-file <file>`.
 
 Never merge it. Merging is the team's call.
 
