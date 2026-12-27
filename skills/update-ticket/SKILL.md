@@ -1,6 +1,6 @@
 ---
 name: update-ticket
-description: Post a short comment on the Jira ticket with the pull request link, its Vercel preview link and, when /record made one for the PR's head commit, the video of the ticket's scenarios — addressed to Samah Hamed, once per PR. Gathern work only — repos in the gathernHolding GitHub org, tickets on gathern.atlassian.net. Use when the user asks to update the ticket, or to drop the PR and preview links on Jira.
+description: Post a short comment on the Jira ticket with the pull request link, its Vercel preview link and, when /record made one for the PR's head commit, the video of the ticket's scenarios — addressed to Samah Hamed, once per PR — then move the ticket to In QA and assign it to Samah. Gathern work only — repos in the gathernHolding GitHub org, tickets on gathern.atlassian.net. Use when the user asks to update the ticket, to drop the PR and preview links on Jira, or to hand a ticket to QA.
 argument-hint: "[PR number or URL] [ticket key]"
 ---
 
@@ -8,7 +8,8 @@ argument-hint: "[PR number or URL] [ticket key]"
 
 Post a short status line, then the preview link and the PR link, on the Jira
 ticket, each on its own line. When `/record` filmed the PR's head commit, the
-recording goes under them. Nothing else.
+recording goes under them. Then hand the ticket to QA: move it to **In QA** and
+assign it to Samah. Nothing else.
 
 ## Gathern only
 
@@ -45,9 +46,10 @@ Look only at your own comments with a `PR: https://github.com/gathernHolding/` l
 
 - One already has this PR's link: post nothing. The preview link follows the
   branch, so that comment stays right. Say `<KEY> already has the links` with a
-  link to the ticket, and stop — unless there is a recording of a newer commit
-  than the one that comment shows. Then edit that comment, as **Replace the
-  recording** says.
+  link to the ticket, then go straight to **Hand it to QA** — a ticket sent back
+  with Code Rejected comes here after the fix, and still has to reach In QA.
+  When there is a recording of a newer commit than the one that comment shows,
+  first edit that comment, as **Replace the recording** says.
 - None has a PR link: this is the first one. The first line is
   `This ticket is ready to be tested.`
 - Only links to other PRs: the first line is
@@ -170,12 +172,96 @@ posted.
 - Posted with a recording: the media node is in it too. Missing: say the comment is
   up without its video, and don't post a second comment to fix it.
 
+## Hand it to QA
+
+Once the ticket has this PR's comment — just posted, or already there — move it
+to **In QA** and assign it to Samah. Skip this step when nothing was posted
+because the run stopped early (preview not ready, no PR, upload refused): a
+ticket goes to QA only with its links on it.
+
+### Write through REST, never the connector
+
+Status moves and assignments go through the Jira REST API with the user's own
+token, never the Atlassian MCP connector: anything the connector writes shows on
+the ticket as "Claude with Salma". The token and email are **Machine-scope**
+environment variables, `JIRA_EMAIL` and `JIRA_API_TOKEN`. Never print the token.
+If either variable is missing, say so and stop — don't fall back to the
+connector.
+
+### Which status moves
+
+Read the status first, then act on it:
+
+| Status now | What to do |
+| --- | --- |
+| To Do, In Development, In Code Review | Move it forward to In QA, then assign Samah |
+| In QA | Leave the status, assign Samah |
+| Ready for Deployment, In Acceptance, Done, anything else | Change nothing. QA has finished with it; never move a ticket backwards |
+
+On gathern.atlassian.net there is no direct move from In Development to In QA. It
+takes two: `Code Review` → **In Code Review**, then `Ready for Testing` → **In QA**.
+Match each transition on the **status it leads to** (`to.name`), never on its name
+or its id, because both differ between projects. At each step take the
+transition straight to In QA when one exists; otherwise take the one to the next
+status on the path To Do → In Development → In Code Review → In QA. Stop after
+three moves. If no transition leads anywhere on that path, stop and report the
+status it is stuck in and the transitions it offers. Don't pick a different one.
+
+### Assign Samah
+
+`PUT /rest/api/3/issue/<KEY>/assignee` with Samah's account ID,
+`712020:52dd00c0-37a0-4dc7-a572-1dff460b6063`. She is the squad's tester, so
+this replaces whoever held the ticket, the developer included. If she already
+has it, send nothing.
+
+```powershell
+$email = [Environment]::GetEnvironmentVariable('JIRA_EMAIL','Machine')
+$token = [Environment]::GetEnvironmentVariable('JIRA_API_TOKEN','Machine')
+if (-not $email -or -not $token) { throw 'JIRA_EMAIL or JIRA_API_TOKEN is not set at Machine scope' }
+$auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("${email}:${token}"))
+$h = @{ Authorization = "Basic $auth"; Accept = 'application/json' }
+$key = '<KEY>'
+$samah = '712020:52dd00c0-37a0-4dc7-a572-1dff460b6063'
+$base = "https://gathern.atlassian.net/rest/api/3/issue/$key"
+$path = 'In Development','In Code Review','In QA'
+$moveFrom = 'To Do','In Development','In Code Review'
+$status = (Invoke-RestMethod -Uri "${base}?fields=status" -Headers $h).fields.status.name
+$moves = 0
+while ($moveFrom -contains $status -and $moves -lt 3) {
+  $offered = (Invoke-RestMethod -Uri "$base/transitions" -Headers $h).transitions
+  $next = $offered | Where-Object { $_.to.name -eq 'In QA' } | Select-Object -First 1
+  if (-not $next) {
+    $ahead = $path[([array]::IndexOf($path, $status) + 1)..($path.Count - 1)]
+    $next = $offered | Where-Object { $ahead -contains $_.to.name } | Select-Object -First 1
+  }
+  if (-not $next) { throw "$key is stuck in '$status'; offered: $(($offered | ForEach-Object { $_.to.name }) -join ', ')" }
+  $body = @{ transition = @{ id = $next.id } } | ConvertTo-Json
+  Invoke-RestMethod -Method Post -Uri "$base/transitions" -Headers $h -ContentType 'application/json' -Body $body | Out-Null
+  $status = $next.to.name
+  $moves++
+}
+if ($status -eq 'In QA') {
+  $assignee = (Invoke-RestMethod -Uri "${base}?fields=assignee" -Headers $h).fields.assignee.accountId
+  if ($assignee -ne $samah) {
+    Invoke-RestMethod -Method Put -Uri "$base/assignee" -Headers $h -ContentType 'application/json' -Body (@{ accountId = $samah } | ConvertTo-Json) | Out-Null
+  }
+}
+$now = (Invoke-RestMethod -Uri "${base}?fields=status,assignee" -Headers $h).fields
+"$key : $($now.status.name), $($now.assignee.displayName)"
+```
+
+The last line re-reads the ticket: report what Jira says, not what was sent.
+
 ## Output
 
 One line back to the user: `Posted on <KEY>: <the comment>`, ending
 `· with the recording of <short sha>` when there was one. Without one, say why:
 `· no recording: <reason>`. After an edit:
 `Recording of <short sha> replaced on <KEY> · Jira sent no notification`.
+
+Then the hand-off, read back from Jira: `<KEY> moved to In QA, assigned to Samah`,
+or `<KEY> already in In QA, assigned to Samah`, or `<KEY> left in <status>:
+<reason>` when it was past QA, stuck, or the token was missing.
 
 ## Examples
 
