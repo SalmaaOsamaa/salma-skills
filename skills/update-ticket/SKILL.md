@@ -98,95 +98,155 @@ Every update is addressed to Samah Hamed, account ID
 mentions, and the mention leads the first line so the notification she gets
 carries the status with it.
 
-Send the mention as Jira's own account-ID markup, `[~accountid:<id>]`, so Jira
-resolves it to her name. Never type her name as plain text instead — plain text
-notifies nobody — and never substitute another name or ID for hers.
+The mention is an ADF `mention` node carrying her account ID. Never type her
+name as plain text instead — plain text notifies nobody — and never substitute
+another name or ID for hers. Markdown can't carry a mention at all:
+`[~accountid:<id>]` comes back escaped and notifies nobody.
+
+## Write through REST, never the connector
+
+Everything this skill writes to the ticket — the comment, an edit to it, the
+status moves and the assignee — goes through the Jira REST API with the user's
+own token, never the Atlassian MCP connector. Anything the connector writes shows
+on the ticket as "Claude with Salma"; the ticket must show only the user's name.
+The connector stays fine for reading: `atlassianUserInfo`,
+`listJiraIssueComments`, and the phase 1 upload of a recording, which only puts
+the file in Jira's media store and adds nothing to the ticket.
+
+The token and email are **Machine-scope** environment variables, `JIRA_EMAIL` and
+`JIRA_API_TOKEN`. Never print the token. If either variable is missing, say so
+and stop — don't fall back to the connector. Each snippet below reads them
+itself, because each shell call starts fresh.
 
 ## Post
 
-Use the Atlassian MCP `addOrEditJiraIssueComment`, cloudId `gathern.atlassian.net`,
-with exactly these lines:
+`POST https://gathern.atlassian.net/rest/api/3/issue/<KEY>/comment` with an ADF
+body. Fill the first five variables and run it as it is:
 
-```text
-[~accountid:712020:52dd00c0-37a0-4dc7-a572-1dff460b6063] <first line>
-
-Preview: <preview-url>
-
-PR: <pr-url>
+```powershell
+$key = '<KEY>'
+$firstLine = '<first line>'
+$previewUrl = '<preview-url>'
+$prUrl = '<pr-url>'
+$recording = $null
+$email = [Environment]::GetEnvironmentVariable('JIRA_EMAIL','Machine')
+$token = [Environment]::GetEnvironmentVariable('JIRA_API_TOKEN','Machine')
+if (-not $email -or -not $token) { throw 'JIRA_EMAIL or JIRA_API_TOKEN is not set at Machine scope' }
+$auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("${email}:${token}"))
+$h = @{ Authorization = "Basic $auth"; Accept = 'application/json' }
+$samah = '712020:52dd00c0-37a0-4dc7-a572-1dff460b6063'
+function New-LinkLine($label, $url) {
+  @{ type = 'paragraph'; content = @(
+    @{ type = 'text'; text = "${label}: " },
+    @{ type = 'text'; text = $url; marks = @(@{ type = 'link'; attrs = @{ href = $url } }) }
+  ) }
+}
+$content = @(
+  @{ type = 'paragraph'; content = @(
+    @{ type = 'mention'; attrs = @{ id = $samah; text = '@Samah Hamed' } },
+    @{ type = 'text'; text = " $firstLine" }
+  ) }
+)
+if ($previewUrl) { $content += New-LinkLine 'Preview' $previewUrl }
+$content += New-LinkLine 'PR' $prUrl
+if ($recording) {
+  $content += @{ type = 'paragraph'; content = @(@{ type = 'text'; text = $recording.line }) }
+  $content += @{ type = 'mediaSingle'; attrs = @{ layout = 'center' }; content = @(
+    @{ type = 'media'; attrs = @{ type = 'file'; id = $recording.fileId; collection = $recording.collection; alt = $recording.alt } }
+  ) }
+}
+$body = @{ body = @{ type = 'doc'; version = 1; content = $content } } | ConvertTo-Json -Depth 20
+$posted = Invoke-RestMethod -Method Post -Uri "https://gathern.atlassian.net/rest/api/3/issue/$key/comment" -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
+"comment $($posted.id)"
 ```
 
-Or, only when the user agreed to post without a preview:
-
-```text
-[~accountid:712020:52dd00c0-37a0-4dc7-a572-1dff460b6063] <first line>
-
-PR: <pr-url>
-```
-
-- Keep the blank lines between the lines. Without them, markdown joins the lines
-  into one.
-- Full URLs as they are, no link text. Jira turns them into links.
+- `$previewUrl` stays empty only when the user agreed to post the PR link alone.
+- Full URLs as the link text, so the comment reads the same as the URL it opens.
 - No greeting, summary, status words, emoji or sign-off. No mention of anyone
   other than Samah, and none of AI or tools.
+- `ConvertTo-Json` needs `-Depth 20`: at its default depth it flattens the nested
+  nodes into strings and Jira rejects the body.
 
 ### With a recording
 
-A markdown body can't carry a video, so this one goes as HTML, with
-`contentFormat: "html"`. Same lines, plus the recording:
+Set `$recording` before the rest of the snippet runs:
 
-```html
-<p><span data-type="mention" data-user-id="712020:52dd00c0-37a0-4dc7-a572-1dff460b6063">@Samah Hamed</span> <first line></p>
-<p>Preview: <a href="<preview-url>"><preview-url></a></p>
-<p>PR: <a href="<pr-url>"><pr-url></a></p>
-<p>Recording: a guest's visit and <n> acceptance criteria, commit <short sha></p>
-<figure data-type="media-single" data-layout="center" data-width="100" data-width-type="percentage"><div data-type="media" data-media-type="file" data-id="<fileId>" data-collection="<collection>" data-alt="<KEY>-<short sha>.mp4"></div></figure>
+```powershell
+$recording = @{
+  line = "Recording: a guest's visit and <n> acceptance criteria, commit <short sha>"
+  fileId = '<fileId>'
+  collection = '<collection>'
+  alt = '<KEY>-<short sha>.mp4'
+}
 ```
 
-- The mention node is the HTML form of `[~accountid:...]`. Same account ID, and
-  never her name typed in its place.
-- The link text is the full URL, so the comment reads the same as the markdown one.
 - `<n>` is the count of ACs the video shows on screen — in the journey plus
   filmed — from the 🎬 block, not the clip count.
+- `fileId` and `collection` are the ones the phase 1 upload printed.
 
 ### Replace the recording
 
 The ticket already has this PR's comment, and the 🎬 block filmed a newer commit
-than the one it shows. Read that comment back as HTML and edit it with its
-`commentId`. Replace the `Recording:` paragraph and the `figure`, or add them under
-the PR line when it has none, and keep every other node as it was — the first line
-and the mention included. Still one comment per PR.
+than the one it shows. Edit that comment in place — still one comment per PR.
+Read it back with `GET .../issue/<KEY>/comment/<commentId>`, drop the paragraph
+that starts `Recording:` and the `mediaSingle` node from `body.content`, append
+the new pair, and send the whole body back with
+`PUT .../issue/<KEY>/comment/<commentId>?notifyUsers=false`. Every other node
+stays exactly as it was — the first line and the mention included.
 
-Jira sends no notification for an edit. Say so in the output, so the user can tell
-QA themselves if it matters.
+```powershell
+$key = '<KEY>'
+$commentId = '<commentId>'
+$recording = @{
+  line = "Recording: a guest's visit and <n> acceptance criteria, commit <short sha>"
+  fileId = '<fileId>'
+  collection = '<collection>'
+  alt = '<KEY>-<short sha>.mp4'
+}
+$email = [Environment]::GetEnvironmentVariable('JIRA_EMAIL','Machine')
+$token = [Environment]::GetEnvironmentVariable('JIRA_API_TOKEN','Machine')
+if (-not $email -or -not $token) { throw 'JIRA_EMAIL or JIRA_API_TOKEN is not set at Machine scope' }
+$auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("${email}:${token}"))
+$h = @{ Authorization = "Basic $auth"; Accept = 'application/json' }
+$url = "https://gathern.atlassian.net/rest/api/3/issue/$key/comment/$commentId"
+$doc = (Invoke-RestMethod -Uri $url -Headers $h).body
+$kept = @($doc.content | Where-Object {
+  $_.type -ne 'mediaSingle' -and -not ($_.type -eq 'paragraph' -and $_.content -and $_.content[0].text -like 'Recording:*')
+})
+$kept += @{ type = 'paragraph'; content = @(@{ type = 'text'; text = $recording.line }) }
+$kept += @{ type = 'mediaSingle'; attrs = @{ layout = 'center' }; content = @(
+  @{ type = 'media'; attrs = @{ type = 'file'; id = $recording.fileId; collection = $recording.collection; alt = $recording.alt } }
+) }
+$body = @{ body = @{ type = 'doc'; version = 1; content = $kept } } | ConvertTo-Json -Depth 20
+Invoke-RestMethod -Method Put -Uri "${url}?notifyUsers=false" -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) | Out-Null
+"comment $commentId edited"
+```
 
-## Check the mention resolved
+The edit sends no notification. Say so in the output, so the user can tell QA
+themselves if it matters. If Jira refuses `notifyUsers=false` with a 403, send
+the same body without it and say the edit notified the ticket's watchers.
 
-Read the comment back with `listJiraIssueComments` and look at the one you just
-posted.
+## Check what landed
 
-- It shows her name: done.
-- It still shows the raw `[~accountid:...]` text: the ID did not resolve. Say the
-  comment is up but the mention is broken, and stop there. Don't guess at another
-  ID, don't retype her name as plain text, and don't post a second comment — the
-  ticket keeps one comment per PR.
-- Posted with a recording: the media node is in it too. Missing: say the comment is
-  up without its video, and don't post a second comment to fix it.
+Read the comment back with `GET .../issue/<KEY>/comment/<commentId>` and look
+in its ADF body, not at what was sent.
+
+- A `mention` node whose `attrs.id` is Samah's ID: done.
+- No such node: the mention didn't land. Say the comment is up but the mention is
+  broken, and stop there. Don't guess at another ID, don't retype her name as
+  plain text, and don't post a second comment — the ticket keeps one comment per
+  PR.
+- Posted with a recording: a `mediaSingle` node with the uploaded `fileId` is in
+  it too. Missing: say the comment is up without its video, and don't post a
+  second comment to fix it.
 
 ## Hand it to QA
 
 Once the ticket has this PR's comment — just posted, or already there — move it
 to **In QA** and assign it to Samah. Skip this step when nothing was posted
 because the run stopped early (preview not ready, no PR, upload refused): a
-ticket goes to QA only with its links on it.
-
-### Write through REST, never the connector
-
-Status moves and assignments go through the Jira REST API with the user's own
-token, never the Atlassian MCP connector: anything the connector writes shows on
-the ticket as "Claude with Salma". The token and email are **Machine-scope**
-environment variables, `JIRA_EMAIL` and `JIRA_API_TOKEN`. Never print the token.
-If either variable is missing, say so and stop — don't fall back to the
-connector.
+ticket goes to QA only with its links on it. Like the comment, both writes go
+through REST, as **Write through REST, never the connector** says.
 
 ### Which status moves
 
